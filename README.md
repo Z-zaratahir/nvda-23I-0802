@@ -64,6 +64,8 @@ app /metrics <-- Prometheus --> Alertmanager --> Slack
 ## Commercial limitations
 Estimates are uncertain and show no demonstrated skill; they depend on one data provider whose price adjustment basis is unknown; markets drift in ways the detector can miss; there is no guarantee of returns. Research simulation only.
 
+- Second experiment (36 variants, fresh confirmation sample): the best one lowered false alarms from 25% to 10% and raised volume detection (35% to 57%) but lowered volatility (58% to 47%) and return-shift (81% to 57%) detection, so it was not adopted. These figures reuse the same development rows and are somewhat optimistic.
+
 ## Results
 | Evaluation | n | Brier | Baseline | Skill | Accuracy | Balanced accuracy |
 |---|---:|---:|---:|---:|---:|---:|
@@ -118,6 +120,7 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | D039 | 2026-12-05T07:43:18Z | accepted | probability damping, candidate set, separate selection window, follow-up retrains and reframing are designed but not built; supersedes the proposals D023 and D026 | build them in the remaining time | mandatory monitoring, alerting and publication come first | docs/drift_response.md | see git log |
 | D040 | 2026-12-05T07:53:35Z | accepted | Prometheus, Alertmanager and Grafana in the main Compose file; webhook passed at start into a file inside the container; Grafana read-only without any account; Prometheus and Grafana pinned by digest to images already on the machine | download the older planned versions; Grafana with an admin password; MLflow UI service | downloads were too slow; no password to leak; local-only ports | evidence/monitoring/check.txt | see git log |
 | D041 | 2026-12-05T08:01:55Z | accepted | repository stays public (supersedes the private setting) | make it private | user decision after being told it was public; history scanned first | gitleaks and pattern scan of all history | see git log |
+| D042 | 2026-12-05T08:41:30Z | accepted | keep the current detector after a second experiment of 36 variants | adopt the best variant (false alarms 25% to 10%) | its mean detection fell from 58% to 53%, failing the rule set beforehand; user chose to keep | evidence/drift/experiment_2.json | see git log |
 
 ## Limitations
 - The price and volume adjustment basis of the supplied data is unknown.
@@ -174,3 +177,4 @@ An AI coding assistant wrote most of the code under my decisions. What went wron
 | clean clone | the committed repository works on its own | clone, `docker compose up --build -d`, `make test`, `make train`, down/up, replay without credentials | all passed (91 tests, 1 skipped); image layers from local cache | evidence/final/clean_clone.txt | b96bb36 |
 | rubric review | evidence per rubric line | independent review | gaps closed with tests; open items listed in traceability | docs/traceability.md | see git log |
 | transcript | actual responses for log entries P010 to P012 | redacted export | reasoning, system context and private instructions left out | evidence/transcripts/P010-P012.md | see git log |
+| detector, second attempt | user asked for any improvement that fits the time | `python scripts/drift_experiment_2.py` | not adopted; detector unchanged | evidence/drift/experiment_2.json | see git log |

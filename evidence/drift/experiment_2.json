@@ -1,0 +1,51 @@
+{
+  "development_rows": 1007,
+  "runs_per_cell": 1000,
+  "events": 40,
+  "variants": 36,
+  "eligible": 31,
+  "current": {
+    "window": 20,
+    "volatility": "std",
+    "volume": "median",
+    "persistence": 2,
+    "thresholds": [
+      1.057,
+      2.445,
+      2.654
+    ],
+    "confirmation": {
+      "control": 0.253,
+      "synthetic_volatility_x2": 0.579,
+      "synthetic_mean_minus_1pct": 0.811,
+      "synthetic_volume_x2": 0.35,
+      "mean_detection": 0.5800000000000001
+    }
+  },
+  "winner": {
+    "window": 30,
+    "volatility": "meanabs",
+    "volume": "mean",
+    "persistence": 5,
+    "thresholds": [
+      0.764,
+      2.869,
+      1.51
+    ],
+    "selection": {
+      "control": 0.09,
+      "synthetic_volatility_x2": 0.421,
+      "synthetic_mean_minus_1pct": 0.55,
+      "synthetic_volume_x2": 0.535,
+      "mean_detection": 0.5020000000000001
+    },
+    "confirmation": {
+      "control": 0.098,
+      "synthetic_volatility_x2": 0.466,
+      "synthetic_mean_minus_1pct": 0.567,
+      "synthetic_volume_x2": 0.571,
+      "mean_detection": 0.5346666666666666
+    }
+  },
+  "adopt": false
+}
