@@ -1,0 +1,5 @@
+CI run on main: https://github.com/Z-zaratahir/nvda-23I-0802/actions/runs/47496556120
+Jobs: secrets success, test success, publish success
+Image: ghcr.io/z-zaratahir/nvda-23i-0802
+Tags sha-5a14146 and latest, digest sha256:ec9a2ee682b8aa5ac2b51c36fd727087acddef81f350bb961455f197e595bd1b
+Instructor read access to the package: not yet granted or verified.

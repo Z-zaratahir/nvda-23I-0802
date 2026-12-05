@@ -148,3 +148,6 @@ One time-boxed attempt (20 minutes) in S5, development rows only: no-drift contr
 | 2026-12-05T05:57:34Z | review fixes: drift settings configurable offline, DRIFT_UNSAFE rule, invalid-row handling, holdout order, gate overlap wording | S1 review |
 | 2026-12-05T05:59:16Z | repository public; instructor invited (D017, D018) | user instruction |
 | 2026-12-05T06:33:33Z | deadline 14:29 PKT; priority order replaces section targets (D025); drift response design (D023, docs/drift_response.md) | user instruction |
+| 2026-12-05T08:01:55Z | S5 reduced to detector experiment, probation rollback and rehearsal; guard, candidate set, follow-ups and reframing not built (D039) | time |
+| 2026-12-05T08:01:55Z | Compose services: app, Prometheus, Alertmanager, Grafana; training runs in a thread; no separate MLflow service | as built |
+| 2026-12-05T08:01:55Z | no Kubernetes and no deployment after submission; repository public (D041) | user instruction |
