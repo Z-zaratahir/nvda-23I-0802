@@ -1,0 +1,12 @@
+Pop-up connect flow in containers against the local mock (synthetic bars, fake token and password), 2026-12-05T13:55:55+05:00
+page: 200 dialog tags: 1
+before connect, latest prediction: 404
+wrong password: {"message":"wrong password"} 401
+right password: {"message":"connected; the agent is now predicting"} 200
+status: {"roll_no":"23I-0802","last_event_id":"evt-0008","state":"FINISHED","last_action":"FETCH","model_version":"nvda-v1","drift_detected":false,"last_receipt_id":"df5b1fa13732fac994daef81b3437908"}
+nvda_predictions_total{status="PREDICTED"} 8.0
+nvda_predictions_total{status="ABSTAINED"} 0.0
+nvda_submission_failures_total 0.0
+saved file mode: 600
+status after restart: {"roll_no":"23I-0802","last_event_id":"evt-0008","state":"FINISHED","last_action":"FETCH","model_version":"nvda-v1","drift_detected":false,"last_receipt_id":"df5b1fa13732fac994daef81b3437908"}
+app log tracebacks: 0; token or password in app log: 0

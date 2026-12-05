@@ -1,0 +1,19 @@
+# Cloud server only: docker compose -f compose.yaml -f compose.cloud.yaml up --build -d
+# HTTPS in front of the app (port 443) and the read-only Grafana dashboard (port 8443).
+services:
+  caddy:
+    image: caddy:2
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?set PUBLIC_HOST in .env}
+    volumes:
+      - ./monitoring/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8443:8443"
+    mem_limit: 256m
+    restart: unless-stopped
+
+volumes:
+  caddy:

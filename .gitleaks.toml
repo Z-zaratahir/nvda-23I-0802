@@ -4,7 +4,7 @@ useDefault = true
 [[rules]]
 id = "service-credential-assignment"
 description = "non-empty value assigned to a course credential variable"
-regex = '''(?m)^[ \t]*(?:export[ \t]+)?(?:MARKET_API_TOKEN|SLACK_WEBHOOK_URL|GRAFANA_ADMIN_PASSWORD)[ \t]*=[ \t]*["']?([^\s"'$<{][^\s"']{5,})'''
+regex = '''(?m)^[ \t]*(?:export[ \t]+)?(?:MARKET_API_TOKEN|SLACK_WEBHOOK_URL|GRAFANA_ADMIN_PASSWORD|CONNECT_PASSWORD)[ \t]*=[ \t]*["']?([^\s"'$<{][^\s"']{5,})'''
 secretGroup = 1
   [[rules.allowlists]]
   regexes = ['''^(fake|dummy|example|changeme|replace)[-_a-z0-9]*$''']
