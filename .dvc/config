@@ -1,0 +1,5 @@
+[core]
+    analytics = false
+    remote = repo
+['remote "repo"']
+    url = ../dvc-storage
