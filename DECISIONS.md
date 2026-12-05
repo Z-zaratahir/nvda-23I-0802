@@ -34,6 +34,12 @@ IDs match the decision log in README.md, which holds alternatives and reasons.
 | D028 | no tracking UI yet; added with the monitoring services if time allows | stated in limitations and results |
 | D029 | if the first candidate fails the gate the service stays not ready | stated in limitations and results |
 | D030 | an equally good candidate is promoted (retraining on unchanged data swaps in an identical model); 60 labels is a weak sample | stated in limitations and results |
+| D031 | one writer process assumed; an API crash also stops the agent; Compose restarts it | covered by tests or stated as a limitation |
+| D032 | after fixing credentials a restart is needed; a long outage can still miss the deadline | covered by tests or stated as a limitation |
+| D033 | older invalid rows are dropped and features bridge them; as D008 | covered by tests or stated as a limitation |
+| D034 | /prediction/latest stays 404 offline; local inspection of envelopes uses the mock rehearsal | covered by tests or stated as a limitation |
+| D035 | known weak: 23% control alarm rate per 40 events, 35% detection of doubled volume; targets of D015 are not met yet | covered by tests or stated as a limitation |
+| D036 | mock fidelity is limited to the written contract; the real server may differ | covered by tests or stated as a limitation |
 
 Inspection (evidence/phase1/inspect.py) printed per-year summaries over the whole file, including the later holdout period. Model and drift measurements excluded those rows.
 
@@ -60,6 +66,10 @@ Unvalidated thresholds (+0.005, 60% jump, 20-session cooldown, 312-label minimum
 | 2026-12-05 | line-replacement fix removed `COPY src/` from the Dockerfile; container crashed on import | restored the line and rebuilt | container checks pass |
 | 2026-12-05 | scripted edits repeatedly lost backslashes in this shell | fixed in place and verified by lint, tests and build | resolved |
 | 2026-12-05 | S3 review: a damaged manifest, model folder or pointer file crashed instead of falling back | pointer rebuilt from promoted manifests, rollback tolerates an unreadable version, fsync before replace, tests added | see tests/test_promotion.py |
+| 2026-12-05 | image build failed on a scipy download timeout; the stack then started from the previous image, so that run proved nothing | added a download cache and a longer timeout; discarded that run | rebuilt |
+| 2026-12-05 | S4 review: six blockers in the agent | fixed with tests; labels now settle only on the named target date | re-review: no blockers |
+| 2026-12-05 | rehearsal missed 2 of 8 events | mock now waits for the first poll | 8 of 8 |
+| 2026-12-05 | reset the rehearsal project volumes (created minutes earlier by this work) to get a clean run | no other volumes touched | noted |
 
 ## Reflection so far: what the assistance got wrong
 - A scanner rule matched across lines; found by the hook itself, fixed and tested with fake values.
@@ -69,3 +79,5 @@ Unvalidated thresholds (+0.005, 60% jump, 20-session cooldown, 312-label minimum
 - Validation missed two crash cases that all its own tests passed; an independent review with adversarial inputs found them.
 - A text replacement removed a needed Dockerfile line; unit tests could not see it, running the container did.
 - The registry handled a damaged model file but not damaged metadata; the tests only covered the case the code was written for.
+- A rehearsal appeared to start although the build had failed; checking the build exit code and image time exposed it.
+- The first agent version passed its own tests while mislabelling outcomes across gaps and dropping concurrent retrain requests; an independent review found both.

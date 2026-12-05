@@ -1,7 +1,7 @@
 # nvda-23I-0802
 
 Daily next-session direction estimate for NVDA (roll number 23I-0802). Research simulation, not investment advice.
-Built so far: data pipeline and DVC versions, model training and evaluation, MLflow lineage, gated promotion with rollback, and liveness/readiness endpoints. Prediction, replay, drift response and monitoring are not built yet.
+Built so far: data pipeline and DVC versions, model training and evaluation, MLflow lineage, gated promotion with rollback, the five API endpoints, the replay agent with durable submissions and evidence delivery, drift detection with automatic retraining, and a local mock. Dashboards, alerting and image publication are not built yet.
 
 See [PLAN.md](PLAN.md), [DECISIONS.md](DECISIONS.md) and [docs/traceability.md](docs/traceability.md).
 
@@ -25,6 +25,12 @@ python -m nvda.evaluation development out.json   # walk-forward (host, PYTHONPAT
 - A candidate trains on rows before the newest 60 matured labels, is judged on those, and is promoted by an atomic pointer swap or rejected. A damaged serving file falls back to the previous version.
 - Manual rollback: `docker compose exec app python -c "from nvda.api import registry; print(registry().rollback('reason'))"`
 - Models and MLflow data live on the `models` volume.
+
+## Replay and rehearsal
+- Replay: set `DATA_MODE=replay`, `ROLL_NO`, `MARKET_API_URL`, `MARKET_API_TOKEN`, `SESSION_ID` in `.env`, then `docker compose up --build -d`. Missing values stop startup with a message.
+- Rehearsal against the local mock (synthetic bars, fake credentials): `docker compose -f compose.yaml -f compose.mock.yaml up --build -d`
+- Endpoints: `/health`, `/ready`, `/prediction/latest`, `/metrics`, `/agent/status`. Agent `state` is the outcome of the last action (for example ACCEPTED, DETECTED); `last_action` is the contract action name.
+- Logs on the evidence volume: `predictions.jsonl`, `agent_events.jsonl`, `agent_receipts.jsonl`, `snapshots/`.
 
 ## Results
 | Evaluation | n | Brier | Baseline | Skill | Accuracy | Balanced accuracy |
@@ -69,6 +75,12 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | D028 | 2026-12-05T06:57:39Z | accepted | mlflow-skinny with SQLite backend and file artifacts on the model volume; file registry with atomic pointer serves the model | MLflow server now; MLflow model registry | smaller image; serving does not depend on a tracking server | evidence/mlflow/runs.json | see git log |
 | D029 | 2026-12-05T06:57:39Z | accepted | first start trains on the offline dataset and applies the gate; later starts reuse the stored model | bake a model into the image; require make train before ready | boots from a fresh clone and persists | evidence/lifecycle/container_checks.txt | see git log |
 | D030 | 2026-12-05T06:57:39Z | accepted | gate implemented as proposed in D007: last 60 matured labels, Brier <= incumbent and <= baseline+0.005, probabilities in [0.05,0.95], identical reload; evaluated artifact is promoted | require strict improvement; refit after the gate | serve exactly what was tested | tests/test_promotion.py; promoted v1 and v2; synthetic-fault v3 rejected | see git log |
+| D031 | 2026-12-05T07:18:20Z | accepted | agent is a deterministic policy in a thread of the API process; SQLite (WAL) holds decisions, exact payload text, receipts, evidence outbox, history and counters | separate agent container; files only; LLM agent | one deployable, restart-safe, first decision per event enforced by a primary key | tests/test_agent.py | see git log |
+| D032 | 2026-12-05T07:18:20Z | accepted | one submission attempt per cycle with the stored bytes; Retry-After honoured; 409/413/422 final; 401/403 not retried in the running process | blocking retry loop; regenerate on retry | never blocks polling and never changes a submitted forecast | tests/test_agent.py | see git log |
+| D033 | 2026-12-05T07:18:20Z | accepted | abstain INVALID_DATA when the snapshot is unusable or an invalid row is among the last 21; DRIFT_UNSAFE only for a close move above 60%; no model trained past as_of is used; the validation counter counts invalid rows | abstain on any invalid row; repair values | unsafe inputs are never filled in; ordinary uncertainty does not abstain | tests/test_agent.py | see git log |
+| D034 | 2026-12-05T07:18:20Z | accepted | offline mode makes no network call and publishes no prediction envelope; it traces validation, drift and a local probability | submit-shaped envelope with a guessed next date | the next trading date is supplied by the server and must not be computed | tests/test_api.py | see git log |
+| D035 | 2026-12-05T07:18:20Z | accepted | data drift detector uses thresholds [1.057, 2.445, 2.654] and calibration z 2.5 from exploration; a new alert starts retraining in a background thread | wait for the improvement attempt; subprocess | automatic retraining is mandatory and must be wired now | evidence/phase1/explore.txt; tests/test_agent.py | see git log |
+| D036 | 2026-12-05T07:18:20Z | accepted | local mock of the instructor contract with synthetic continuation bars and a compose override for rehearsal | record-and-replay of real calls | no instructor service is available in development | compose.mock.yaml | see git log |
 
 ## Limitations (so far)
 - The price and volume adjustment basis of the supplied data is unknown.
@@ -92,3 +104,7 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | S3 lifecycle | promote and reject on real runs | `nvda.train`, `scripts/demo_rejection.py` | v1, v2 promoted; synthetic-fault v3 rejected, v2 kept serving | evidence/lifecycle/, evidence/mlflow/ | see git log |
 | S3 container | persistence and make train | `docker compose up`, `make train` | ready, same model after restart, make train promoted; an earlier build lacked src/ and crashed, fixed before commit | evidence/lifecycle/container_checks.txt | see git log |
 | S3 review fixes | recovery from damaged registry files | `pytest` | damaged manifest, folder and pointer recover. Note: container_checks.txt comes from the container registry, so its version numbers and MLflow run id differ from the host exports in evidence/mlflow/ | tests/test_promotion.py | see git log |
+| S3 merge | merge conditions met | CI, `git merge --no-ff` | CI passed on main | CI run 47492124293 | 4967010 |
+| S4 agent and API | contract behaviour | `pytest` | all tests pass against the mock | tests/test_agent.py, tests/test_api.py | see git log |
+| S4 review fixes | six blockers: label gaps, lost retrain request, abandoned receipt recovery, missing lineage, unbounded waits, undecided events | review, tests, re-review | no blockers remaining | tests/test_agent.py | see git log |
+| S4 rehearsal | end to end in containers | compose mock override | first run used a stale image after a failed build; second missed 2 events because the mock released before the app listened; final run 8 of 8 accepted and settled, restart added nothing | evidence/replay/ | see git log |

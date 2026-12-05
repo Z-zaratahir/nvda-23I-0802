@@ -1,0 +1,24 @@
+# Local replay rehearsal against a mock of the instructor API. Synthetic bars, fake credentials.
+#   docker compose -f compose.yaml -f compose.mock.yaml up --build -d
+name: nvda-rehearsal
+
+services:
+  app:
+    environment:
+      DATA_MODE: replay
+      MARKET_API_URL: http://mock:8001
+      MARKET_API_TOKEN: fake-token
+      SESSION_ID: mock-01
+      ROLL_NO: 23I-0802
+    depends_on:
+      - mock
+
+  mock:
+    image: nvda-app:local
+    command: ["uvicorn", "--factory", "nvda.mock:from_environment", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      MARKET_API_TOKEN: fake-token
+      SESSION_ID: mock-01
+      ROLL_NO: 23I-0802
+      MOCK_EVENTS: "8"
+      MOCK_PACE_SECONDS: "6"
