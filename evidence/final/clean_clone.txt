@@ -1,0 +1,24 @@
+CLEAN CLONE of main b96bb365f8d92be106702a2b53b25984159b3fbb, offline mode, 2026-12-05T13:05:51+05:00
+(image layers came from the local build cache; CI builds the same commit on a fresh runner)
+alertmanager Up 31 seconds
+app Up 31 seconds (healthy)
+grafana Up 31 seconds
+prometheus Up 31 seconds
+GET /health [200] {"status":"ok","roll_no":"23I-0802"}
+GET /ready [200] {"ready":true,"model_version":"nvda-v1"}
+GET /prediction/latest [404] {"error_code":"NO_PREDICTION","message":"no attempt yet"}
+GET /agent/status [200] {"roll_no":"23I-0802","last_event_id":null,"state":"OK","last_action":"PREDICT","model_version":"nvda-v1","drift_detected":null,"last_receipt_id":null}
+metrics lines: 24
+prometheus targets: "health":"up" 
+grafana: 200
+--- make test
+exit=0 91 passed, 1 skipped, 2 warnings in 45.32s
+--- make train
+exit=0
+{"outcome": "promoted", "model_version": "nvda-v2", "previous_version": "nvda-v1", "previous_sha256": "9dfe3d7b05ecc04c3f4dbfb79e53aa8d60107e667f674548544c9aabf6fe345a", "model_sha256": "9dfe3d7b05ecc04c3f4dbfb79e53aa8d60107e667f674548544c9aabf6fe345a", "mlflow_run_id": "3dfa5b438b9c4245b829fe3a3a5bafde", "gate": {"window_first": "2017-11-09", "window_last": "2018-02-06", "candidate": {"n": 60, "brier": 0.24088029849221307, "baseline_brier": 0.2497546296296297, "skill": 0.03553219874473079, "accuracy": 0.5666666666666667, "balanced_accuracy": 0.5}, "incumbent": {"n": 60, "brier": 0.24088029849
+ready before down: {"ready":true,"model_version":"nvda-v2"}
+ready after down/up: {"ready":true,"model_version":"nvda-v2"}
+app errors: 0
+--- replay without credentials
+app-1  |     raise ConfigError("replay mode requires: " + ", ".join(missing))
+app-1  | nvda.config.ConfigError: replay mode requires: MARKET_API_URL, MARKET_API_TOKEN, SESSION_ID

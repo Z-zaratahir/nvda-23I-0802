@@ -4,7 +4,7 @@ IDs match the decision log in README.md, which holds alternatives and reasons.
 
 | ID | Risk | Mitigation or open item |
 |---|---|---|
-| D001 | Instructor may have intended another preparation | filtering disclosed; raw file untouched; extraction script to be added in chunk 1 |
+| D001 | Instructor may have intended another preparation | filtering disclosed; raw file untouched; extraction script added (scripts/extract_nvda.py) in chunk 1 |
 | D002 | Replay data may use a different basis | scale-free features; flag a large jump where snapshot and history join |
 | D003 | Features carry almost no signal | report it; do not add features by searching the holdout |
 | D004 | No demonstrated skill; selection among 8 configurations is itself optimistic | holdout reported once, whatever it shows |
@@ -80,6 +80,7 @@ Unvalidated thresholds (+0.005, 60% jump, 20-session cooldown, 312-label minimum
 | 2026-12-05 | S5 re-review: no blockers; open minor items | not fixed: the automatic fallback for a damaged file uses the last previous model, not the last proven one, and takes no lock; a crash between a second promotion and its record may judge the newer model on earlier labels; a crash right after rollback can lose its trace; a verdict during an unfinished training attempt can be repeated | recorded as limitations |
 | 2026-12-05 | an image download was reported as done although the command had fetched nothing | checked the image list; corrected | pinned local images |
 | 2026-12-05 | monitoring work was started before stopping at the end of S5 | told the user | process deviation |
+| 2026-12-05 | final review: earlier rows saying a point is in the limitations or thresholds will be recorded here were not all kept up | limitations completed; thresholds are in src/nvda/drift.py, model.py and gate.py with measurements in evidence/ | corrected |
 
 ## Reflection so far: what the assistance got wrong
 - A scanner rule matched across lines; found by the hook itself, fixed and tested with fake values.
