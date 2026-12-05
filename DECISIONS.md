@@ -30,6 +30,10 @@ IDs match the decision log in README.md, which holds alternatives and reasons.
 | D024 | Image carries one data snapshot until rebuilt. | rebuild after data changes; replay uses API snapshots |
 | D025 | Time for items 1-4 is tight. | cut order proposed to the user if behind |
 | D026 | more candidates means more chances to pass a noisy gate by luck | triggered only on listed conditions; separate selection and gate windows; probation and rollback |
+| D027 | holdout is now spent; no further tuning against it | stated in limitations and results |
+| D028 | no tracking UI yet; added with the monitoring services if time allows | stated in limitations and results |
+| D029 | if the first candidate fails the gate the service stays not ready | stated in limitations and results |
+| D030 | an equally good candidate is promoted (retraining on unchanged data swaps in an identical model); 60 labels is a weak sample | stated in limitations and results |
 
 Inspection (evidence/phase1/inspect.py) printed per-year summaries over the whole file, including the later holdout period. Model and drift measurements excluded those rows.
 
@@ -53,6 +57,8 @@ Unvalidated thresholds (+0.005, 60% jump, 20-session cooldown, 312-label minimum
 | 2026-12-05 | a lint fix by sed did not apply; commit with tests was made while ruff still failed because the script did not check the saved exit codes | fixed in a follow-up commit; script now fails on any non-zero exit | all checks exit 0 |
 | 2026-12-05 | image build with pip exceeded 10 minutes | stopped it; switched to uv and removed DVC from the test image | see compose_smoke.txt |
 | 2026-12-05 | review: validation crashed on a huge integer and canonical hashing raised on a lone surrogate | fixed both, plus non-list payloads; added tests | see evidence/data/checks.txt |
+| 2026-12-05 | line-replacement fix removed `COPY src/` from the Dockerfile; container crashed on import | restored the line and rebuilt | container checks pass |
+| 2026-12-05 | scripted edits repeatedly lost backslashes in this shell | fixed in place and verified by lint, tests and build | resolved |
 
 ## Reflection so far: what the assistance got wrong
 - A scanner rule matched across lines; found by the hook itself, fixed and tested with fake values.
@@ -60,3 +66,4 @@ Unvalidated thresholds (+0.005, 60% jump, 20-session cooldown, 312-label minimum
 - A commit ran after its fix script failed; amended while still unpushed.
 - `docker compose run` consumed the rest of a piped script, which looked like a failure; stdin is now redirected.
 - Validation missed two crash cases that all its own tests passed; an independent review with adversarial inputs found them.
+- A text replacement removed a needed Dockerfile line; unit tests could not see it, running the container did.

@@ -43,4 +43,6 @@ jobs:
         run: |
           docker compose up --build -d --wait
           curl -sf http://127.0.0.1:8000/health
+          curl -sf http://127.0.0.1:8000/ready
+          make train
           docker compose down

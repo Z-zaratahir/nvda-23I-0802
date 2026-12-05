@@ -1,0 +1,8 @@
+up exit=0
+GET /ready: {"ready":true,"model_version":"nvda-v1"} 200
+down/up exit=0
+GET /ready after restart: {"ready":true,"model_version":"nvda-v1"}
+same model file after restart: 9dfe3d7b05ecc04c3f4dbfb79e53aa8d60107e667f674548544c9aabf6fe345a  /models/nvda-v1/model.joblib
+$ make train
+promoted nvda-v2 previous nvda-v1 mlflow 0c208cb87e224f2bacd6d44c4957f09f {'near_baseline': True, 'probabilities_in_bounds': True, 'reload_identical': True, 'not_worse_than_incumbent': True}
+GET /ready after train: {"ready":true,"model_version":"nvda-v2"}

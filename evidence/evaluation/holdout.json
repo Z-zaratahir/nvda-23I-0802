@@ -1,0 +1,27 @@
+{
+  "mode": "holdout",
+  "run_utc": "2026-12-05T06:45:56Z",
+  "data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8",
+  "first_scored": "2017-02-08",
+  "last_scored": "2018-02-06",
+  "recipe": {
+    "C": 0.01,
+    "window": 500,
+    "refit_every": 21
+  },
+  "n": 251,
+  "brier": 0.24655073218562673,
+  "baseline_brier": 0.2512915006640106,
+  "skill": 0.018865614100982087,
+  "accuracy": 0.5418326693227091,
+  "balanced_accuracy": 0.48226950354609927,
+  "coverage": 1.0,
+  "baseline_minus_model_brier_ci95": [
+    -0.0010216916318148692,
+    0.010254752692544344
+  ],
+  "probability_range": [
+    0.4770641516958299,
+    0.7145605860240878
+  ]
+}

@@ -1,4 +1,4 @@
-.PHONY: up down test hooks
+.PHONY: up down test train hooks
 
 up:
 	docker compose up --build -d
@@ -11,3 +11,6 @@ test:
 
 hooks:
 	git config core.hooksPath .githooks
+
+train:
+	docker compose run --rm --build -T app python -m nvda.train

@@ -9,6 +9,8 @@ services:
     env_file:
       - path: .env
         required: false
+    volumes:
+      - models:/models
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
@@ -25,3 +27,6 @@ services:
       context: .
       target: test
     image: nvda-test:local
+
+volumes:
+  models:

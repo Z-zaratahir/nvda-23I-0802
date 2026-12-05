@@ -16,9 +16,12 @@ RUN dvc config core.no_scm true && dvc config core.analytics false && dvc pull
 FROM base AS runtime
 COPY requirements.txt ./
 RUN uv pip install -r requirements.txt
+ENV DATASET_PATH=/data/nvda.csv MODEL_DIR=/models
+ENV MLFLOW_TRACKING_URI=sqlite:////models/mlflow.db MLFLOW_ARTIFACT_ROOT=file:///models/mlartifacts
 COPY src/ src/
+COPY scripts/ scripts/
 COPY --from=data /app/data/nvda.csv /data/nvda.csv
-RUN useradd --system --uid 10001 app
+RUN useradd --system --uid 10001 --create-home app && mkdir /models && chown app /models
 USER app
 EXPOSE 8000
 CMD ["uvicorn", "nvda.api:app", "--host", "0.0.0.0", "--port", "8000"]
@@ -28,6 +31,5 @@ USER root
 COPY requirements-test.txt pyproject.toml ./
 RUN uv pip install -r requirements-test.txt
 COPY tests/ tests/
-COPY scripts/ scripts/
 USER app
 CMD ["pytest"]
