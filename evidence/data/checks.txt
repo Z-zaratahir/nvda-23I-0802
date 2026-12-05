@@ -2,7 +2,7 @@ $ ruff check .
 All checks passed!
 exit=0
 $ pytest
-.......................                                                  [100%]
+..............................                                           [100%]
 =============================== warnings summary ===============================
 .venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
   ~/Z4RAmode/MLOps/Project/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
@@ -13,7 +13,7 @@ $ pytest
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-23 passed, 2 warnings in 0.94s
+30 passed, 2 warnings in 0.73s
 exit=0
 $ python scripts/extract_nvda.py ../raw/all_stocks.csv data/nvda.csv --check
 rows=1259 sha256=7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48 matches_target=True

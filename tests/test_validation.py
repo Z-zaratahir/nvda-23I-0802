@@ -76,3 +76,17 @@ def test_csv_loader_rejects_bad_cells_and_columns(tmp_path):
     path.write_text("date,open\n")
     with pytest.raises(ValueError):
         read_csv(path)
+
+
+@pytest.mark.parametrize(("field", "reason"), [("close", "bad_close"), ("volume", "bad_volume")])
+def test_integer_too_large_for_float_is_reported(field, reason):
+    assert reason in reasons([bar(**{field: 10**400})])
+
+
+def test_lone_surrogate_gives_no_hash_instead_of_raising():
+    assert canonical_sha256([bar(note=chr(0xD800))]) is None
+
+
+@pytest.mark.parametrize("payload", [None, 5, "bars", {}])
+def test_payload_that_is_not_a_list_is_reported(payload):
+    assert reasons(payload) == {"not_a_list"}

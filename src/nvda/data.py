@@ -46,7 +46,12 @@ def _is_date(value: object) -> bool:
 
 
 def _is_number(value: object) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:  # integer too large for a float
+        return False
 
 
 def _row_reasons(bar: object) -> list[str]:
@@ -71,6 +76,8 @@ def _row_reasons(bar: object) -> list[str]:
 
 def validate_bars(bars: list) -> Report:
     """Check every row, flag all copies of a repeated date and any out-of-order row."""
+    if not isinstance(bars, list):
+        return Report([], [Issue(-1, None, "not_a_list")])
     dates = [b.get("date") if isinstance(b, dict) else None for b in bars]
     counts = Counter(d for d in dates if isinstance(d, str))
     valid, issues, latest = [], [], ""
@@ -96,12 +103,12 @@ def canonical_sha256(bars: list) -> str | None:
     """Hash of the received bars as the interface contract defines it; None if not serializable."""
     try:
         ordered = sorted(bars, key=lambda b: b["date"])
-        text = json.dumps(
+        encoded = json.dumps(
             ordered, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
-        )
+        ).encode("utf-8")  # fails on lone surrogates
     except (KeyError, TypeError, ValueError):
         return None
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return hashlib.sha256(encoded).hexdigest()
 
 
 def _parse(text: str | None, kind: type) -> object:
