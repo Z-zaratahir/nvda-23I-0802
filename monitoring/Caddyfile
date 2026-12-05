@@ -1,0 +1,7 @@
+{$PUBLIC_HOST} {
+	reverse_proxy app:8000
+}
+
+{$PUBLIC_HOST}:8443 {
+	reverse_proxy grafana:3000
+}

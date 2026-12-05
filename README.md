@@ -39,6 +39,15 @@ app /metrics <-- Prometheus --> Alertmanager --> Slack
 - Agent: a fixed, traced policy (fetch, validate, drift check, predict or abstain, submit, retrain, gate, promote or reject, deliver evidence). No language model.
 - Delivery: GitHub Actions scans for secrets, lints, tests, boots the stack and, on `main`, publishes the image.
 
+## Live page and cloud deployment
+- `http://127.0.0.1:8000/` shows agent status and the latest prediction. "Connect to a prediction server" opens a pop-up for the server URL, API token, session ID and page password; prediction then starts.
+- The pop-up works only when `CONNECT_PASSWORD` is set in `.env` and `ROLL_NO` is set. The saved connection is kept on the `state` volume (file mode 600), survives restarts, and takes precedence over `DATA_MODE`. To remove it: `docker compose exec app rm /state/connection.json`, then restart.
+- The `.env` route in the specification is unchanged.
+- Docker deployment: `docker compose up --build -d`.
+- Cloud deployment (one week): set `ROLL_NO`, `CONNECT_PASSWORD` and `PUBLIC_HOST` (for example `203-0-113-5.sslip.io`) in `.env`, open ports 80, 443 and 8443, then `docker compose -f compose.yaml -f compose.cloud.yaml up --build -d`. App: `https://PUBLIC_HOST/`; read-only dashboard: `https://PUBLIC_HOST:8443/`. Never enter a token over plain HTTP.
+- Use one deployment per session ID: two agents on the same session compete.
+- Not verified at the time of writing: the cloud deployment and its certificate.
+
 ## Replay and rehearsal
 - Replay: set `DATA_MODE=replay`, `ROLL_NO`, `MARKET_API_URL`, `MARKET_API_TOKEN`, `SESSION_ID` in `.env`, then `docker compose up --build -d`. Missing values stop startup with a message.
 - Rehearsal against the local mock (synthetic bars, fake credentials): `docker compose -f compose.yaml -f compose.mock.yaml up --build -d`
@@ -59,7 +68,7 @@ app /metrics <-- Prometheus --> Alertmanager --> Slack
 ## Deployment and image
 - One command: `docker compose up --build -d`; offline or replay is chosen in `.env`. `docker compose down` keeps the named volumes.
 - CI publishes `ghcr.io/z-zaratahir/nvda-23i-0802:sha-<commit>` and `:latest` after tests pass on `main`. The package is private; the instructor needs read access granted in the package settings.
-- No service is deployed beyond the student machine, and the Kubernetes bonus was not attempted.
+- A one-week cloud copy is configured (see Live page and cloud deployment); the Kubernetes bonus was not attempted.
 
 ## Commercial limitations
 Estimates are uncertain and show no demonstrated skill; they depend on one data provider whose price adjustment basis is unknown; markets drift in ways the detector can miss; there is no guarantee of returns. Research simulation only.
@@ -121,6 +130,7 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | D040 | 2026-12-05T07:53:35Z | accepted | Prometheus, Alertmanager and Grafana in the main Compose file; webhook passed at start into a file inside the container; Grafana read-only without any account; Prometheus and Grafana pinned by digest to images already on the machine | download the older planned versions; Grafana with an admin password; MLflow UI service | downloads were too slow; no password to leak; local-only ports | evidence/monitoring/check.txt | see git log |
 | D041 | 2026-12-05T08:01:55Z | accepted | repository stays public (supersedes the private setting) | make it private | user decision after being told it was public; history scanned first | gitleaks and pattern scan of all history | see git log |
 | D042 | 2026-12-05T08:41:30Z | accepted | keep the current detector after a second experiment of 36 variants | adopt the best variant (false alarms 25% to 10%) | its mean detection fell from 58% to 53%, failing the rule set beforehand; user chose to keep | evidence/drift/experiment_2.json | see git log |
+| D043 | 2026-12-05T08:57:15Z | accepted | add a password-protected live page with a pop-up that takes the server URL, token and session ID; HTTPS through Caddy for a one-week cloud copy | environment settings only (the written specification) | instructor request relayed by the user; the written route is kept | evidence/connect/smoke.txt, tests/test_connect.py | see git log |
 
 ## Limitations
 - The price and volume adjustment basis of the supplied data is unknown.
@@ -178,3 +188,5 @@ An AI coding assistant wrote most of the code under my decisions. What went wron
 | rubric review | evidence per rubric line | independent review | gaps closed with tests; open items listed in traceability | docs/traceability.md | see git log |
 | transcript | actual responses for log entries P010 to P012 | redacted export | reasoning, system context and private instructions left out | evidence/transcripts/P010-P012.md | see git log |
 | detector, second attempt | user asked for any improvement that fits the time | `python scripts/drift_experiment_2.py` | not adopted; detector unchanged | evidence/drift/experiment_2.json | see git log |
+| live page | instructor asked for a pop-up and a visible deployment | `pytest`, containers against the mock | wrong password refused; 8 of 8 accepted; survives restart; no secrets in app log; cloud not verified | evidence/connect/smoke.txt | see git log |
+| live page review fix | an unusable URL would have been saved and crashed every restart | review, `pytest` | refused before saving; startup no longer fails on it | tests/test_connect.py | see git log |

@@ -5,9 +5,10 @@ import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
+from starlette.concurrency import run_in_threadpool
 
-from nvda import config, lifecycle, metrics
+from nvda import config, connect, lifecycle, metrics
 from nvda.agent import Agent
 from nvda.client import MarketClient
 from nvda.data import canonical_sha256, load_dataset
@@ -40,12 +41,15 @@ async def lifespan(app: FastAPI):
         bootstrap(models, settings)
     except Exception:  # stay alive and report not ready
         log.exception("bootstrap failed")
-    stop, thread = threading.Event(), None
+    app.state.worker, app.state.lock = None, threading.Lock()
+    values = connect.saved(settings.state_dir)
+    if values and settings.roll_no:  # connected through the page before a restart
+        settings = app.state.settings = connect.apply(settings, values)
     if settings.mode == "replay":
-        client = MarketClient(settings.api_url, settings.token)
-        agent = Agent(settings, store, journal, models, client)
-        thread = threading.Thread(target=agent.run, args=(stop,), daemon=True)
-        thread.start()
+        try:
+            start_agent(app, settings)
+        except Exception as error:  # stay alive so the page can be used to correct it
+            log.error("agent did not start: %s", type(error).__name__)
     else:
         try:
             Agent(settings, store, journal, models).offline_check(
@@ -53,12 +57,65 @@ async def lifespan(app: FastAPI):
         except Exception:
             log.exception("offline check failed")
     yield
+    stop_agent(app)
+
+
+def start_agent(app: FastAPI, settings: config.Settings) -> None:
+    client = MarketClient(settings.api_url, settings.token)
+    journal = Journal(settings.evidence_path, settings.roll_no)
+    agent = Agent(settings, app.state.store, journal, app.state.models, client)
+    stop = threading.Event()
+    thread = threading.Thread(target=agent.run, args=(stop,), daemon=True)
+    thread.start()
+    app.state.worker = (stop, thread)
+
+
+def stop_agent(app: FastAPI) -> bool:
+    """True when no agent is running any more; two agents must never run together."""
+    if not app.state.worker:
+        return True
+    stop, thread = app.state.worker
     stop.set()
-    if thread:
-        thread.join(timeout=10)
+    thread.join(timeout=30)
+    if thread.is_alive():
+        return False
+    app.state.worker = None
+    return True
+
+
+def reconnect(app: FastAPI, body: dict) -> None:
+    connect.check_password(body.get("password"))
+    values = connect.validate(body)
+    with app.state.lock:
+        settings = connect.apply(app.state.settings, values)
+        if not stop_agent(app):
+            raise connect.Rejected(409, "the previous agent is still busy; try again")
+        connect.save(settings.state_dir, values)
+        app.state.settings = settings
+        start_agent(app, settings)
 
 
 app = FastAPI(title="nvda market intelligence", lifespan=lifespan)
+
+
+@app.get("/", response_class=HTMLResponse)
+def home() -> str:
+    return connect.PAGE
+
+
+@app.post("/connect")
+async def connect_server(request: Request) -> JSONResponse:
+    try:  # parsed by hand so that no error response can echo the token
+        body = await request.json()
+        if not isinstance(body, dict):
+            raise ValueError
+    except ValueError:
+        return JSONResponse({"message": "invalid request"}, status_code=422)
+    try:
+        await run_in_threadpool(reconnect, request.app, body)
+    except connect.Rejected as error:
+        return JSONResponse({"message": str(error)}, status_code=error.status)
+    return JSONResponse({"message": "connected; the agent is now predicting"})
 
 
 @app.get("/health")
