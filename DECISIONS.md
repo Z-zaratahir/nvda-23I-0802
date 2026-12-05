@@ -43,6 +43,7 @@ IDs match the decision log in README.md, which holds alternatives and reasons.
 | D037 | targets of D015 missed: control 23% (max 10%), volatility 55% (min 70%), volume 34% (min 60%); only mean shift met (81%) | reported as measured |
 | D038 | needs 20 later labels, so a short replay may never decide; not reached in the rehearsal | reported as measured |
 | D039 | retraining uses the one recipe, so adaptation to a new regime is limited by the 60-label holdback | reported as measured |
+| D040 | the digest pins depend on those images staying in the registry; Slack receipt is shown by Alertmanager counters until a redacted screenshot is added | verified in rehearsal |
 
 Inspection (evidence/phase1/inspect.py) printed per-year summaries over the whole file, including the later holdout period. Model and drift measurements excluded those rows.
 
@@ -75,6 +76,9 @@ Unvalidated thresholds (+0.005, 60% jump, 20-session cooldown, 312-label minimum
 | 2026-12-05 | reset the rehearsal project volumes (created minutes earlier by this work) to get a clean run | no other volumes touched | noted |
 | 2026-12-05 | the S4 report and P009 stated 84 tests; the count at that commit was 83 (the summary line had been overwritten in the terminal and the figure was not read from output) | corrected here | 86 after S5 |
 | 2026-12-05 | S5 review: an alert could be lost on a crash; a second promotion replaced the proven fallback; promotion and rollback could overlap; claimed tests did not exist | fixed and tested | see tests |
+| 2026-12-05 | S5 re-review: no blockers; open minor items | not fixed: the automatic fallback for a damaged file uses the last previous model, not the last proven one, and takes no lock; a crash between a second promotion and its record may judge the newer model on earlier labels; a crash right after rollback can lose its trace; a verdict during an unfinished training attempt can be repeated | recorded as limitations |
+| 2026-12-05 | an image download was reported as done although the command had fetched nothing | checked the image list; corrected | pinned local images |
+| 2026-12-05 | monitoring work was started before stopping at the end of S5 | told the user | process deviation |
 
 ## Reflection so far: what the assistance got wrong
 - A scanner rule matched across lines; found by the hook itself, fixed and tested with fake values.
@@ -88,3 +92,4 @@ Unvalidated thresholds (+0.005, 60% jump, 20-session cooldown, 312-label minimum
 - The first agent version passed its own tests while mislabelling outcomes across gaps and dropping concurrent retrain requests; an independent review found both.
 - A test count was reported without having been read from the output; it was off by one.
 - Documentation described tests for resumed retraining that had not been written.
+- A zero exit status was read as success without checking that the images existed.

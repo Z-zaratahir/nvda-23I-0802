@@ -1,0 +1,22 @@
+REHEARSAL stack against the local mock with SYNTHETIC drift; captured 2026-12-05T12:53:13+05:00
+scrape targets: [('nvda', 'up')]
+grafana health: ok
+dashboard loaded: NVDA operations 8 panels
+panel 'Data quality: invalid rows received': nvda_data_validation_failures_total -> 1 series ['0']
+panel 'Drift alert active (0/1)': nvda_drift_detected -> 1 series ['1']
+panel 'Accepted predictions by status': nvda_predictions_total -> 2 series ['12', '0']
+panel 'Submission failures': nvda_submission_failures_total -> 1 series ['0']
+panel 'Event latency p95 (seconds)': histogram_quantile(0.95, sum by (le) (nvda_prediction_latency_seconds_bucket)) -> 1 series ['0.6999999999999993']
+panel 'Model lifecycle: retrains by outcome': nvda_model_retrains_total -> 3 series ['1', '0', '0']
+panel 'Serving model and readiness': nvda_model_info -> 1 series ['1']
+panel 'Serving model and readiness': nvda_model_ready -> 1 series ['1']
+panel 'Matured Brier: model and baseline': nvda_matured_brier -> 1 series ['0.3309353265392911']
+panel 'Matured Brier: model and baseline': nvda_matured_baseline_brier -> 1 series ['0.26494949494949493']
+prometheus alerts: [('DriftDetected', 'firing', '2026-12-05T07:52:49.169990439Z')]
+alertmanager_notifications_failed_total{integration="slack",reason="clientError"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="contextCanceled"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="contextDeadlineExceeded"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="other"} 0
+alertmanager_notifications_failed_total{integration="slack",reason="serverError"} 0
+alertmanager_notifications_total{integration="slack"} 1
+alertmanager log errors: 0

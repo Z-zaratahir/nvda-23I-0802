@@ -1,0 +1,14 @@
+# ENVIRONMENT_LABEL is substituted at container start; the webhook is read from a file made then.
+route:
+  receiver: slack
+  group_by: [alertname]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 3h
+receivers:
+  - name: slack
+    slack_configs:
+      - api_url_file: /tmp/slack_url
+        send_resolved: false
+        title: '[ENVIRONMENT_LABEL] {{ .CommonLabels.alertname }} ({{ .CommonLabels.severity }})'
+        text: '{{ .CommonAnnotations.summary }}'
