@@ -1,6 +1,6 @@
 # Plan
 
-Status: **initial plan, awaiting approval**. Written 2026-12-05. Checklist with marks and owners: [docs/traceability.md](docs/traceability.md). Decisions: README.md and DECISIONS.md.
+Status: **approved 2026-12-05**; see Sections and Evolution. Written 2026-12-05. Checklist with marks and owners: [docs/traceability.md](docs/traceability.md). Decisions: README.md and DECISIONS.md.
 
 ## Data findings
 Source: evidence/phase1/inspect.txt.
@@ -85,6 +85,25 @@ Parallel: 4, 5 and 6 after chunk 3 fixes the interfaces (agent store, tool signa
 
 If time runs short, cut in this order: Kubernetes (already excluded), Grafana panel polish, drift detector improvement. Never: tests, honest evidence, final verification.
 
+## Sections and schedule (current; replaces the minute-based budget above)
+Deadline 13:59 Asia/Karachi (08:59 UTC). Times are local targets. Each section ends with verification, review, documentation, commit, push and a pause.
+
+| Section | Content | Chunks | Target | Marks |
+|---|---|---|---|---|
+| S1 | planning and repository | 0 | with S2 by 11:15 | R01-R02 |
+| S2 | data and DVC; early test, Compose and CI skeleton | 1 | 11:15 | R05-R07 |
+| S3 | ML and MLflow | 2 | 11:45 | R08-R13 |
+| S4 | API and replay agent, submission and evidence client, mock | 3, 4 | with S5 by 12:15 | R10, R18-R20 |
+| S5 | drift and lifecycle | 6 | 12:15 | R23-R24 |
+| S6 | Compose and monitoring | 5 | with S7 by 12:45 | R14, R21-R22 |
+| S7 | tests, CI and GHCR | 5, 7 | 12:45 | R15-R17, R25 |
+| S8 | evidence, verification, deployment, submission | 8, 9 | start 13:15, final push 13:45 | R04, R26-R31 |
+
+If 15 minutes behind, simplifications are proposed in order of marks at risk; no mandatory requirement is dropped. Kubernetes only if everything else passes. The one-week deployment must not endanger mandatory lab items.
+
+### Drift improvement: targets fixed before testing
+One time-boxed attempt (20 minutes) in S5, development rows only: no-drift control alarm rate at most 10% per 40 events; volatility x2 and mean shift detected within 40 events at least 70%; volume x2 at least 60%. Missed targets are reported as missed.
+
 ## Risks
 | Risk | Response |
 |---|---|
@@ -111,7 +130,7 @@ If time runs short, cut in this order: Kubernetes (already excluded), Grafana pa
 | A11 | Replay evidence location vs repository evidence/ | same; separate | runtime volume for logs, exported copies committed |
 | A12 | `.gitignore` commit already precedes the plan | rewrite; keep | keep; it is not implementation and history is not rewritten |
 
-## Questions (recommended answer first)
+## Questions (as asked; answers recorded in D011-D016)
 1. How many of the 240 minutes are left, and when did the lab start? Recommended: give the exact deadline. Assumed about 180 left.
 2. Approve this plan, including private repository `nvda-23I-0802` and the committed DVC remote? Recommended: yes.
 3. Slack: is a webhook available? Recommended: you put `SLACK_WEBHOOK_URL` in `.env` yourself before minute 75; never paste it in chat.
@@ -125,3 +144,4 @@ If time runs short, cut in this order: Kubernetes (already excluded), Grafana pa
 | When (UTC) | Change | Reason |
 |---|---|---|
 | 2026-12-05 | initial version | Phases 1 to 3 |
+| 2026-12-05T05:54:28Z | approved; sections S1-S8 and deadline; drift targets; answers to questions | user response |

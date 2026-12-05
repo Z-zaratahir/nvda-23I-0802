@@ -14,6 +14,14 @@ IDs match the decision log in README.md, which holds alternatives and reasons.
 | D008 | Predicting through a real regime change | probabilities stay near the base rate under strong regularisation |
 | D009 | Policy is rule based | every choice traced with its inputs |
 | D010 | Committed DVC remote grows the repository; Slack and GHCR access unverified | data is about 55 KB; verify both early |
+| D011 | 186 minutes remained at approval; pauses consume part of it | report time at each pause |
+| D012 | instructor needs repository access | username confirmed with the user before inviting |
+| D013 | instructor may be unable to pull a private image | document the access step; verify in S7 |
+| D014 | CI must exist before the first merge | skeleton built in S2 |
+| D015 | targets may be unreachable for volume | report as missed; do not lower |
+| D016 | replay data basis may differ from development data | same as D002 |
+
+Inspection (evidence/phase1/inspect.py) printed per-year summaries over the whole file, including the later holdout period. Model and drift measurements excluded those rows.
 
 Unvalidated thresholds (+0.005, 10 standard deviations, 20-session cooldown, 312-label minimum) are proposals until their checks run.
 
@@ -25,3 +33,4 @@ Unvalidated thresholds (+0.005, 10 standard deviations, 20-session cooldown, 312
 | 2026-12-05 | first inspection run failed: Git Bash rewrote the /mnt/c path | set MSYS_NO_PATHCONV=1 | ran |
 | 2026-12-05 | that variable then broke copying to the UNC project path (read-only file system error) | unset it for the copy | copied |
 | 2026-12-05 | exploration printed NumPy 1.x/2.x import errors from system dist-packages pulled in by pandas optional imports | results still produced; not investigated further | project must use an isolated environment with pinned versions |
+| 2026-12-05 | transcript export failed twice: backslashes in the redaction pattern were collapsed in the shell | built the character class in code | exported; leak checks found nothing |
