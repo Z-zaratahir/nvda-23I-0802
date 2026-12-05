@@ -24,19 +24,23 @@ REASONS = ("INVALID_DATA", "INSUFFICIENT_DATA", "MODEL_UNAVAILABLE", "DRIFT_UNSA
 
 
 def synthetic_continuation(bars: list[dict], count: int, seed: int = 11,
-                           volatility: float = 0.02) -> list[dict]:
+                           volatility: float = 0.02, drift_after: int | None = None
+                           ) -> list[dict]:
+    """With drift_after, later bars carry SYNTHETIC drift: 6x volatility, 8x volume."""
     rng, out = random.Random(seed), []
     day, close = date.fromisoformat(bars[-1]["date"]), bars[-1]["close"]
-    for _ in range(count):
+    for number in range(count):
+        drifted = drift_after is not None and number >= drift_after
+        scale = volatility * (6 if drifted else 1)
         day += timedelta(days=1)
         while day.weekday() > 4:
             day += timedelta(days=1)
-        opening = round(close * (1 + rng.gauss(0, volatility / 4)), 4)
-        close = round(opening * (1 + rng.gauss(0, volatility)), 4)
+        opening = round(close * (1 + rng.gauss(0, scale / 4)), 4)
+        close = round(opening * (1 + max(-0.4, min(0.4, rng.gauss(0, scale)))), 4)
         out.append({"date": day.isoformat(), "open": opening,
                     "high": round(max(opening, close) * 1.01, 4),
                     "low": round(min(opening, close) * 0.99, 4), "close": close,
-                    "volume": int(abs(rng.gauss(1.5e7, 3e6)))})
+                    "volume": int(abs(rng.gauss(1.5e7, 3e6))) * (8 if drifted else 1)})
     return out
 
 
@@ -208,8 +212,11 @@ def create_app(session: Session) -> FastAPI:
 def from_environment() -> FastAPI:
     """uvicorn --factory nvda.mock:from_environment : releases one event every few seconds."""
     bars = load_dataset(Path(os.environ.get("DATASET_PATH", "data/nvda.csv")))
+    after = os.environ.get("MOCK_DRIFT_AFTER")
+    future = synthetic_continuation(bars, int(os.environ.get("MOCK_EVENTS", "8")) + 1,
+                                    drift_after=int(after) if after else None)
     session = Session(
-        bars, synthetic_continuation(bars, int(os.environ.get("MOCK_EVENTS", "8")) + 1),
+        bars, future,
         os.environ.get("SESSION_ID", "mock-01"), os.environ.get("MARKET_API_TOKEN", "fake-token"),
         os.environ.get("ROLL_NO", "00X-0000"))
     pace = float(os.environ.get("MOCK_PACE_SECONDS", "8"))

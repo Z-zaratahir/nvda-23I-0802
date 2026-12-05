@@ -1,0 +1,26 @@
+SYNTHETIC DRIFT rehearsal against the local mock: from event 4, 6x volatility and 8x volume
+nvda_predictions_total{status="PREDICTED"} 18.0
+nvda_predictions_total{status="ABSTAINED"} 0.0
+nvda_data_validation_failures_total 0.0
+nvda_drift_detected 1.0
+nvda_model_retrains_total{outcome="promoted"} 1.0
+nvda_model_retrains_total{outcome="rejected"} 1.0
+nvda_model_retrains_total{outcome="failed"} 0.0
+nvda_submission_failures_total 0.0
+nvda_model_info{version="nvda-v2"} 1.0
+nvda_matured_predictions 18.0
+nvda_matured_brier 0.27856190500707895
+nvda_matured_baseline_brier 0.2506172839506173
+GET /agent/status: {"roll_no":"23I-0802","last_event_id":"evt-0018","state":"FINISHED","last_action":"FETCH","model_version":"nvda-v2","drift_detected":true,"last_receipt_id":"01360a9ca0f460d0dab913c6c1df6e21"}
+errors in app log: 0
+evt-0008 DRIFT_CHECK DETECTED new alerts ['volatility_log_ratio'] {'volatility_log_ratio': 1.2, 'return_mean_z': 1.44, 'volume_shift': 0.33}
+evt-0008 RETRAIN_REQUESTED QUEUED  ['volatility_log_ratio']
+evt-0008 TRAIN COMPLETED nvda-v2 ['volatility_log_ratio']
+evt-0008 QUALITY_CHECK PASS nvda-v2 {'near_baseline': True, 'probabilities_in_bounds': True, 'reload_identical': True, 'not_worse_than_incumbent': True}
+evt-0008 PROMOTE PROMOTED nvda-v2 nvda-v2
+evt-0014 DRIFT_CHECK DETECTED new alerts ['volume_shift'] {'volatility_log_ratio': 1.45, 'return_mean_z': 1.54, 'volume_shift': 4.55}
+evt-0014 RETRAIN_REQUESTED QUEUED  ['volume_shift']
+evt-0014 TRAIN COMPLETED nvda-v3 ['volume_shift']
+evt-0014 QUALITY_CHECK FAIL nvda-v3 {'near_baseline': False, 'probabilities_in_bounds': True, 'reload_identical': True, 'not_worse_than_incumbent': False}
+evt-0014 REJECT REJECTED nvda-v3 nvda-v2
+submissions 18 Counter({201: 18}) Counter({('PREDICTED', 'OK'): 18})

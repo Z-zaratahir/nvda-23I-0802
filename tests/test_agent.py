@@ -297,3 +297,33 @@ def test_promotion_record_names_trigger_and_previous_model(rig, monkeypatch):
 def test_unusable_poll_setting_is_refused(value):
     with pytest.raises(config.ConfigError):
         config.load({"POLL_SECONDS": value})
+
+
+def test_blocked_retraining_resumes_after_restart_when_data_is_enough(tmp_path, monkeypatch):
+    monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
+    monkeypatch.setitem(drift.THRESHOLDS, "volume_shift", -1.0)
+    rig = Rig(tmp_path, train=False, warmup=328)  # training needs 333 rows
+    for _ in range(2):
+        rig.server.release()
+        rig.agent.cycle()
+    assert rig.agent.store.get("retrain_pending")["blocked"] is True
+    restarted = rig.new_agent()
+    for _ in range(3):
+        rig.server.release()
+        restarted.cycle()
+    outcomes = [e["outcome"] for e in rig.lines("agent_events.jsonl") if e["action"] == "TRAIN"]
+    assert outcomes[0] == "BLOCKED_INSUFFICIENT_DATA" and "COMPLETED" in outcomes
+    assert rig.agent.store.get("retrain_pending") is None
+
+
+def test_crash_after_the_alert_still_leaves_a_retrain_request(rig, monkeypatch):
+    monkeypatch.setitem(drift.THRESHOLDS, "volume_shift", -1.0)
+    rig.server.release()
+    rig.agent.cycle()
+    rig.server.release()
+    def crash(*args, **kwargs):
+        raise RuntimeError("simulated crash")
+    monkeypatch.setattr(rig.agent, "_request_retrain", crash)
+    with pytest.raises(RuntimeError):
+        rig.agent.cycle()
+    assert rig.agent.store.get("retrain_pending")["alerts"] == ["volume_shift"]
