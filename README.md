@@ -26,6 +26,19 @@ python -m nvda.evaluation development out.json   # walk-forward (host, PYTHONPAT
 - Manual rollback: `docker compose exec app python -c "from nvda.api import registry; print(registry().rollback('reason'))"`
 - Models and MLflow data live on the `models` volume.
 
+## Architecture
+```
+instructor API (or local mock) <-- app: FastAPI + replay agent thread + retraining thread
+                                   |-- /state     SQLite: events, exact payloads, receipts, evidence outbox
+                                   |-- /models    versioned models, atomic serving pointer, MLflow SQLite
+                                   |-- /evidence  predictions, agent traces, receipts, raw bar snapshots
+app /metrics <-- Prometheus --> Alertmanager --> Slack
+                 Grafana reads Prometheus
+```
+- Data: `data/nvda.csv` versioned with DVC (remote `dvc-storage/` inside the repository), validated before use.
+- Agent: a fixed, traced policy (fetch, validate, drift check, predict or abstain, submit, retrain, gate, promote or reject, deliver evidence). No language model.
+- Delivery: GitHub Actions scans for secrets, lints, tests, boots the stack and, on `main`, publishes the image.
+
 ## Replay and rehearsal
 - Replay: set `DATA_MODE=replay`, `ROLL_NO`, `MARKET_API_URL`, `MARKET_API_TOKEN`, `SESSION_ID` in `.env`, then `docker compose up --build -d`. Missing values stop startup with a message.
 - Rehearsal against the local mock (synthetic bars, fake credentials): `docker compose -f compose.yaml -f compose.mock.yaml up --build -d`
@@ -104,10 +117,23 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | D038 | 2026-12-05T07:43:18Z | accepted | probation: after a drift promotion, shadow-score the previous model and roll back if the new Brier is worse by more than 0.01 over 20 matured labels | no automatic rollback; shorter probation | a 60-label gate can pass a model that then does worse | tests/test_probation.py | see git log |
 | D039 | 2026-12-05T07:43:18Z | accepted | probability damping, candidate set, separate selection window, follow-up retrains and reframing are designed but not built; supersedes the proposals D023 and D026 | build them in the remaining time | mandatory monitoring, alerting and publication come first | docs/drift_response.md | see git log |
 | D040 | 2026-12-05T07:53:35Z | accepted | Prometheus, Alertmanager and Grafana in the main Compose file; webhook passed at start into a file inside the container; Grafana read-only without any account; Prometheus and Grafana pinned by digest to images already on the machine | download the older planned versions; Grafana with an admin password; MLflow UI service | downloads were too slow; no password to leak; local-only ports | evidence/monitoring/check.txt | see git log |
+| D041 | 2026-12-05T08:01:55Z | accepted | repository stays public (supersedes the private setting) | make it private | user decision after being told it was public; history scanned first | gitleaks and pattern scan of all history | see git log |
 
-## Limitations (so far)
+## Limitations
 - The price and volume adjustment basis of the supplied data is unknown.
 - No fitted model has shown skill distinguishable from zero in exploration.
+- The development walk-forward and holdout are small; balanced accuracy is below 0.5.
+- The drift detector missed its targets (see Drift and lifecycle).
+- Retraining uses one fixed recipe; the automatic fallback for a damaged model file uses the previous version, which may not be the last proven one.
+- Everything was exercised against a local mock with synthetic bars; nothing was run against the instructor server.
+- One data provider, one symbol, one machine; no authentication on the local ports, which are bound to 127.0.0.1.
+
+## Reflection on AI assistance
+An AI coding assistant wrote most of the code under my decisions. What went wrong and how it was caught:
+- Code that passed its own tests still had real faults (wrong outcome labels across data gaps, lost retraining requests, an unsafe rollback). Independent review passes found them; each fix has a test.
+- Documents claimed tests that did not exist, and one test count was reported without being read. Both were corrected.
+- Commands reported success while doing nothing (stale image after a failed build, an image pull that fetched nothing). Results are now checked against the actual artifact.
+- Details: DECISIONS.md (debugging and reflection) and prompts.jsonl.
 
 ## Implementation log
 
@@ -138,3 +164,5 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | S5 merge | merge conditions met | CI, `git merge --no-ff` | CI passed on the branch | main history | 9be53b1 |
 | monitoring | scrape, dashboard, alert, Slack | compose mock rehearsal with synthetic drift | target up, 8 panels return data, DriftDetected firing, 1 Slack notification sent, 0 failed | evidence/monitoring/check.txt | see git log |
 | image pull error | first pull command lost its variable and fetched nothing but exited 0; was wrongly taken as success | `docker pull`, `docker image ls` | corrected; local images pinned by digest | DECISIONS.md | see git log |
+| monitoring merge and publish | CI on main publishes the image | CI | all jobs passed | evidence/ci/publish.txt | 5a14146 |
+| visibility check | repository found public although recorded as private | `gh api`, history scan | no secrets, instructor addresses or private files in history; commit author uses a university address; user chose to keep it public | DECISIONS.md | see git log |

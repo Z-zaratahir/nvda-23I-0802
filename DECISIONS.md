@@ -44,6 +44,7 @@ IDs match the decision log in README.md, which holds alternatives and reasons.
 | D038 | needs 20 later labels, so a short replay may never decide; not reached in the rehearsal | reported as measured |
 | D039 | retraining uses the one recipe, so adaptation to a new regime is limited by the 60-label holdback | reported as measured |
 | D040 | the digest pins depend on those images staying in the registry; Slack receipt is shown by Alertmanager counters until a redacted screenshot is added | verified in rehearsal |
+| D041 | others can read the work; the author address in commit metadata is visible and removing it would need a history rewrite, which is not done | scan before every push |
 
 Inspection (evidence/phase1/inspect.py) printed per-year summaries over the whole file, including the later holdout period. Model and drift measurements excluded those rows.
 
