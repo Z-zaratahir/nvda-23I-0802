@@ -34,3 +34,16 @@ def test_connect_checks_input_then_starts_and_survives_restart(env, bars, monkey
         assert "fake-password" not in json.dumps(connect.saved(env))
     with TestClient(api.app):
         assert len(started) == 2 and started[-1].api_url == "http://127.0.0.1:9"
+
+
+def test_unusable_url_is_refused_and_never_saved(env, bars, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("CONNECT_PASSWORD", "fake-password")
+    write_csv(env / "bars.csv", bars)
+    with TestClient(api.app) as client:
+        for url in ("http://host:abc", "http://host:99999", "http://[bad", "http://"):
+            reply = client.post("/connect", json={**BODY, "market_api_url": url})
+            assert reply.status_code == 422, url
+        assert not connect.path(env).exists()
+    connect.path(env).write_text("[1, 2]")
+    with TestClient(api.app) as client:
+        assert client.get("/health").status_code == 200

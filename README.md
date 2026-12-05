@@ -189,3 +189,4 @@ An AI coding assistant wrote most of the code under my decisions. What went wron
 | transcript | actual responses for log entries P010 to P012 | redacted export | reasoning, system context and private instructions left out | evidence/transcripts/P010-P012.md | see git log |
 | detector, second attempt | user asked for any improvement that fits the time | `python scripts/drift_experiment_2.py` | not adopted; detector unchanged | evidence/drift/experiment_2.json | see git log |
 | live page | instructor asked for a pop-up and a visible deployment | `pytest`, containers against the mock | wrong password refused; 8 of 8 accepted; survives restart; no secrets in app log; cloud not verified | evidence/connect/smoke.txt | see git log |
+| live page review fix | an unusable URL would have been saved and crashed every restart | review, `pytest` | refused before saving; startup no longer fails on it | tests/test_connect.py | see git log |

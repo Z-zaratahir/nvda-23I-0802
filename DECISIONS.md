@@ -83,6 +83,7 @@ Unvalidated thresholds (+0.005, 60% jump, 20-session cooldown, 312-label minimum
 | 2026-12-05 | an image download was reported as done although the command had fetched nothing | checked the image list; corrected | pinned local images |
 | 2026-12-05 | monitoring work was started before stopping at the end of S5 | told the user | process deviation |
 | 2026-12-05 | final review: earlier rows saying a point is in the limitations or thresholds will be recorded here were not all kept up | limitations completed; thresholds are in src/nvda/drift.py, model.py and gate.py with measurements in evidence/ | corrected |
+| 2026-12-05 | connect page review: unusable URL could be saved and crash restarts | validated before saving | fixed; open: parallel password guesses are not limited, an old background training may overlap a new agent, a saved connection stays active if the password is removed, http server URLs are accepted |
 
 ## Reflection so far: what the assistance got wrong
 - A scanner rule matched across lines; found by the hook itself, fixed and tested with fake values.

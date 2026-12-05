@@ -46,7 +46,10 @@ async def lifespan(app: FastAPI):
     if values and settings.roll_no:  # connected through the page before a restart
         settings = app.state.settings = connect.apply(settings, values)
     if settings.mode == "replay":
-        start_agent(app, settings)
+        try:
+            start_agent(app, settings)
+        except Exception as error:  # stay alive so the page can be used to correct it
+            log.error("agent did not start: %s", type(error).__name__)
     else:
         try:
             Agent(settings, store, journal, models).offline_check(

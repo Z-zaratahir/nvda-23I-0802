@@ -11,6 +11,8 @@ from dataclasses import replace
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import httpx
+
 from nvda import config
 
 FIELDS = ("market_api_url", "market_api_token", "session_id")
@@ -35,7 +37,13 @@ def validate(body: dict) -> dict:
     values = {name: str(body.get(name) or "").strip() for name in FIELDS}
     if not all(values.values()) or any(len(v) > 500 for v in values.values()):
         raise Rejected(422, "URL, token and session ID are all required")
-    parts = urlsplit(values["market_api_url"])
+    try:  # refuse anything the HTTP client could not use, before it is saved
+        parts = urlsplit(values["market_api_url"])
+        _ = parts.port  # raises on a non-numeric or out-of-range port
+        httpx.URL(values["market_api_url"])
+        values["market_api_token"].encode("ascii")
+    except (ValueError, httpx.InvalidURL) as error:
+        raise Rejected(422, "the URL or token is not usable") from error
     if parts.scheme not in ("http", "https") or not parts.netloc or parts.username:
         raise Rejected(422, "the URL must start with http:// or https:// and carry no password")
     return values
@@ -63,7 +71,8 @@ def save(state_dir: Path, values: dict) -> None:
 
 def saved(state_dir: Path) -> dict | None:
     try:
-        return validate(json.loads(path(state_dir).read_text(encoding="utf-8")))
+        body = json.loads(path(state_dir).read_text(encoding="utf-8"))
+        return validate(body) if isinstance(body, dict) else None
     except (OSError, ValueError):
         return None
 
