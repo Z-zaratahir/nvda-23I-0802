@@ -173,3 +173,4 @@ An AI coding assistant wrote most of the code under my decisions. What went wron
 | visibility check | repository found public although recorded as private | `gh api`, history scan | no secrets, instructor addresses or private files in history; commit author uses a university address; user chose to keep it public | DECISIONS.md | see git log |
 | clean clone | the committed repository works on its own | clone, `docker compose up --build -d`, `make test`, `make train`, down/up, replay without credentials | all passed (91 tests, 1 skipped); image layers from local cache | evidence/final/clean_clone.txt | b96bb36 |
 | rubric review | evidence per rubric line | independent review | gaps closed with tests; open items listed in traceability | docs/traceability.md | see git log |
+| transcript | actual responses for log entries P010 to P012 | redacted export | reasoning, system context and private instructions left out | evidence/transcripts/P010-P012.md | see git log |
