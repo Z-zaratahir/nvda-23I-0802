@@ -1,6 +1,10 @@
 """One training attempt: fit before the gate window, judge, then promote or reject."""
+import logging
+
 from nvda import gate, model, tracking
 from nvda.registry import ModelUnavailable, Registry
+
+log = logging.getLogger("nvda")
 
 
 def train_candidate(registry: Registry, bars: list[dict], context: dict, *,
@@ -24,6 +28,13 @@ def train_candidate(registry: Registry, bars: list[dict], context: dict, *,
         registry.reject(version, record)
     outcome = "promoted" if record["passed"] else "rejected"
     previous = incumbent_manifest["model_version"] if incumbent_manifest else None
-    run_id = tracking.log_run(registry.root / version, registry.manifest(version), record, outcome)
+    try:
+        run_id = tracking.log_run(
+            registry.root / version, registry.manifest(version), record, outcome
+        )
+    except Exception:  # the decision stands; the missing run is recorded as null
+        log.exception("mlflow logging failed for %s", version)
+        run_id = None
+    registry.annotate(version, mlflow_run_id=run_id)
     return {"outcome": outcome, "model_version": version, "previous_version": previous,
             "model_sha256": manifest["model_sha256"], "mlflow_run_id": run_id, "gate": record}

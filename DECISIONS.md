@@ -59,6 +59,7 @@ Unvalidated thresholds (+0.005, 60% jump, 20-session cooldown, 312-label minimum
 | 2026-12-05 | review: validation crashed on a huge integer and canonical hashing raised on a lone surrogate | fixed both, plus non-list payloads; added tests | see evidence/data/checks.txt |
 | 2026-12-05 | line-replacement fix removed `COPY src/` from the Dockerfile; container crashed on import | restored the line and rebuilt | container checks pass |
 | 2026-12-05 | scripted edits repeatedly lost backslashes in this shell | fixed in place and verified by lint, tests and build | resolved |
+| 2026-12-05 | S3 review: a damaged manifest, model folder or pointer file crashed instead of falling back | pointer rebuilt from promoted manifests, rollback tolerates an unreadable version, fsync before replace, tests added | see tests/test_promotion.py |
 
 ## Reflection so far: what the assistance got wrong
 - A scanner rule matched across lines; found by the hook itself, fixed and tested with fake values.
@@ -67,3 +68,4 @@ Unvalidated thresholds (+0.005, 60% jump, 20-session cooldown, 312-label minimum
 - `docker compose run` consumed the rest of a piped script, which looked like a failure; stdin is now redirected.
 - Validation missed two crash cases that all its own tests passed; an independent review with adversarial inputs found them.
 - A text replacement removed a needed Dockerfile line; unit tests could not see it, running the container did.
+- The registry handled a damaged model file but not damaged metadata; the tests only covered the case the code was written for.

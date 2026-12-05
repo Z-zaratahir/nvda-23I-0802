@@ -1,7 +1,9 @@
+import shutil
+
 import numpy as np
 import pytest
 
-from nvda import gate, lifecycle, model
+from nvda import features, gate, lifecycle, model
 from nvda.registry import ModelUnavailable, Registry
 
 
@@ -65,3 +67,40 @@ def test_real_model_reloads_identically(registry, bars):
 def test_too_little_data_is_reported(registry, bars):
     with pytest.raises(model.InsufficientData):
         lifecycle.train_candidate(registry, bars[:200], {})
+
+
+def two_promoted(registry, bars):
+    return [lifecycle.train_candidate(registry, bars, {}, fit=constant_fit(0.5))["model_version"]
+            for _ in range(2)]
+
+
+@pytest.mark.parametrize("damage", ["manifest", "folder"])
+def test_fallback_when_serving_manifest_or_folder_is_lost(registry, bars, damage):
+    first, second = two_promoted(registry, bars)
+    if damage == "manifest":
+        (registry.root / second / "manifest.json").write_text("{broken")
+    else:
+        shutil.rmtree(registry.root / second)
+    assert registry.serving()[1]["model_version"] == first
+
+
+@pytest.mark.parametrize("content", ["", "{broken", "[]", "{}"])
+def test_damaged_pointer_is_rebuilt(registry, bars, content):
+    _, second = two_promoted(registry, bars)
+    (registry.root / "current.json").write_text(content)
+    assert registry.serving()[1]["model_version"] == second
+
+
+def test_damaged_pointer_without_any_model_means_unavailable(registry):
+    (registry.root / "current.json").write_text("")
+    with pytest.raises(ModelUnavailable):
+        registry.serving()
+
+
+def test_worse_than_incumbent_alone_is_rejected(registry, bars):
+    y = features.labels(bars)[gate.window(bars)]
+    better = 0.55 if y.mean() > 0.5 else 0.45
+    lifecycle.train_candidate(registry, bars, {}, fit=constant_fit(better))
+    result = lifecycle.train_candidate(registry, bars, {}, fit=constant_fit(0.5))
+    checks = result["gate"]["checks"]
+    assert not checks["not_worse_than_incumbent"] and result["outcome"] == "rejected"
