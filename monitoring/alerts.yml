@@ -1,0 +1,30 @@
+groups:
+  - name: nvda
+    rules:
+      - alert: DriftDetected
+        expr: nvda_drift_detected == 1
+        labels: {severity: warning}
+        annotations:
+          summary: "Drift alert is active; automatic retraining was requested."
+      - alert: InvalidDataReceived
+        expr: increase(nvda_data_validation_failures_total[5m]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "Invalid rows were received in the last 5 minutes."
+      - alert: SubmissionFailing
+        expr: increase(nvda_submission_failures_total[5m]) > 0
+        labels: {severity: critical}
+        annotations:
+          summary: "A prediction submission attempt failed."
+      - alert: ModelNotReady
+        expr: nvda_model_ready == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "No model is available to serve."
+      - alert: ServiceDown
+        expr: up{job="nvda"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "The prediction service cannot be scraped."

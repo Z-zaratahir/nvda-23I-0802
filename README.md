@@ -1,7 +1,7 @@
 # nvda-23I-0802
 
 Daily next-session direction estimate for NVDA (roll number 23I-0802). Research simulation, not investment advice.
-Built so far: data pipeline and DVC versions, model training and evaluation, MLflow lineage, gated promotion with rollback, the five API endpoints, the replay agent with durable submissions and evidence delivery, drift detection with automatic retraining, and a local mock. Dashboards, alerting and image publication are not built yet.
+Built so far: data pipeline and DVC versions, model training and evaluation, MLflow lineage, gated promotion with rollback, the five API endpoints, the replay agent with durable submissions and evidence delivery, drift detection with automatic retraining, a local mock, Prometheus, Grafana and Alertmanager configuration, and image publication from CI.
 
 See [PLAN.md](PLAN.md), [DECISIONS.md](DECISIONS.md) and [docs/traceability.md](docs/traceability.md).
 
@@ -37,6 +37,19 @@ python -m nvda.evaluation development out.json   # walk-forward (host, PYTHONPAT
 - Measured on development rows (600 synthetic bootstrap runs of 40 events): false alarms from the three data statistics 23% (calibration z not included); detected doubled volatility 55%, mean shift of -1% a day 81%, doubled volume 34%. The detector is weak.
 - Synthetic drift rehearsal (6x volatility, 8x volume): one candidate promoted, one rejected, all 18 submissions accepted. Over all 18 rehearsal events, including those before the drift, the model scored worse than the baseline (0.279 against 0.251).
 - After a drift promotion the model is rolled back to the last proven one if it does clearly worse over 20 later labels (covered by tests; its false-trigger rate was not measured).
+
+## Monitoring and alerting
+- `docker compose up -d` also starts Prometheus (127.0.0.1:9090), Alertmanager (127.0.0.1:9093) and Grafana (127.0.0.1:3000, read-only, no login, dashboard "NVDA operations").
+- Alert rules (`monitoring/alerts.yml`): drift active, invalid data, submission failure, model not ready, service down.
+- Slack: set `SLACK_WEBHOOK_URL` in `.env`. The value is written to a file inside the Alertmanager container at start and is not in any committed file.
+
+## Deployment and image
+- One command: `docker compose up --build -d`; offline or replay is chosen in `.env`. `docker compose down` keeps the named volumes.
+- CI publishes `ghcr.io/z-zaratahir/nvda-23i-0802:sha-<commit>` and `:latest` after tests pass on `main`. The package is private; the instructor needs read access granted in the package settings.
+- No service is deployed beyond the student machine, and the Kubernetes bonus was not attempted.
+
+## Commercial limitations
+Estimates are uncertain and show no demonstrated skill; they depend on one data provider whose price adjustment basis is unknown; markets drift in ways the detector can miss; there is no guarantee of returns. Research simulation only.
 
 ## Results
 | Evaluation | n | Brier | Baseline | Skill | Accuracy | Balanced accuracy |
@@ -90,6 +103,7 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | D037 | 2026-12-05T07:43:18Z | accepted | keep the current drift detector; the single declared alternative is rejected | volume against 60 sessions with bootstrap-calibrated thresholds; keep tuning | alternative met only the control target and lost most detection; a false alarm is limited by the gate | evidence/drift/experiment.json | see git log |
 | D038 | 2026-12-05T07:43:18Z | accepted | probation: after a drift promotion, shadow-score the previous model and roll back if the new Brier is worse by more than 0.01 over 20 matured labels | no automatic rollback; shorter probation | a 60-label gate can pass a model that then does worse | tests/test_probation.py | see git log |
 | D039 | 2026-12-05T07:43:18Z | accepted | probability damping, candidate set, separate selection window, follow-up retrains and reframing are designed but not built; supersedes the proposals D023 and D026 | build them in the remaining time | mandatory monitoring, alerting and publication come first | docs/drift_response.md | see git log |
+| D040 | 2026-12-05T07:53:35Z | accepted | Prometheus, Alertmanager and Grafana in the main Compose file; webhook passed at start into a file inside the container; Grafana read-only without any account; Prometheus and Grafana pinned by digest to images already on the machine | download the older planned versions; Grafana with an admin password; MLflow UI service | downloads were too slow; no password to leak; local-only ports | evidence/monitoring/check.txt | see git log |
 
 ## Limitations (so far)
 - The price and volume adjustment basis of the supplied data is unknown.
@@ -121,3 +135,6 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | S5 detector experiment | one declared attempt against fixed targets | `python scripts/drift_experiment.py` | alternative rejected; targets mostly missed | evidence/drift/experiment.json | see git log |
 | S5 rollback and rehearsal | lifecycle under synthetic drift | `pytest`, compose mock with MOCK_DRIFT_AFTER=3 | alert, retrain, one promote, one reject; rollback covered by tests only | evidence/drift/ | see git log |
 | S5 review fixes | crash and overlap faults in alert and probation handling | `pytest` | alert saved before it is marked active; proven fallback kept; lock around promotion and rollback; blocked retrain resumes | tests/test_probation.py, tests/test_agent.py | see git log |
+| S5 merge | merge conditions met | CI, `git merge --no-ff` | CI passed on the branch | main history | 9be53b1 |
+| monitoring | scrape, dashboard, alert, Slack | compose mock rehearsal with synthetic drift | target up, 8 panels return data, DriftDetected firing, 1 Slack notification sent, 0 failed | evidence/monitoring/check.txt | see git log |
+| image pull error | first pull command lost its variable and fetched nothing but exited 0; was wrongly taken as success | `docker pull`, `docker image ls` | corrected; local images pinned by digest | DECISIONS.md | see git log |
