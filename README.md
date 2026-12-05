@@ -40,6 +40,10 @@ app /metrics <-- Prometheus --> Alertmanager --> Slack
 - Delivery: GitHub Actions scans for secrets, lints, tests, boots the stack and, on `main`, publishes the image.
 
 ## Live page and cloud deployment
+
+**Public URL (enter your server URL, token and session ID here): https://32-237-63-143.sslip.io/**
+Click "Connect to a prediction server". The page password is sent privately, not published here. Not reachable when last checked (14:12 PKT on 2026-12-05); the server was still being set up.
+
 - `http://127.0.0.1:8000/` shows agent status and the latest prediction. "Connect to a prediction server" opens a pop-up for the server URL, API token, session ID and page password; prediction then starts.
 - The pop-up works only when `CONNECT_PASSWORD` is set in `.env` and `ROLL_NO` is set. The saved connection is kept on the `state` volume (file mode 600), survives restarts, and takes precedence over `DATA_MODE`. To remove it: `docker compose exec app rm /state/connection.json`, then restart.
 - The `.env` route in the specification is unchanged.
