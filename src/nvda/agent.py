@@ -54,6 +54,7 @@ class Agent:
         self._evidence_after = 0.0
         self._evidence_blocked = False
         self._request_lock = threading.Lock()
+        self._model_lock = threading.Lock()  # promotion and rollback never overlap
         self.finished = False
 
     # ---- tracing -------------------------------------------------------------------------
@@ -217,6 +218,8 @@ class Agent:
         new = []
         if not problems and first_time:
             state, new = drift.update(state, over)
+            if new:  # saved first: a crash here must not swallow the alert
+                self._save_request(event_id, new, as_of, None)
             self.store.set("drift_state", state)
         self.store.set("decided_event", [sid, event_id])
         flag = drift.detected(state)
@@ -346,12 +349,16 @@ class Agent:
                                    [e["probability"] for e in matured])
 
     # ---- retraining ----------------------------------------------------------------------------
-    def _request_retrain(self, event_id: str, alerts: list[str], as_of: str,
-                         trigger_id: str | None) -> None:
+    def _save_request(self, event_id: str, alerts: list[str], as_of: str,
+                      trigger_id: str | None) -> None:
         request = {"event_id": event_id, "alerts": alerts, "as_of": as_of, "blocked": False,
                    "trigger_evidence_id": trigger_id}
         with self._request_lock:
             self.store.set("retrain_pending", request)
+
+    def _request_retrain(self, event_id: str, alerts: list[str], as_of: str,
+                         trigger_id: str | None) -> None:
+        self._save_request(event_id, alerts, as_of, trigger_id)
         self.trace("RETRAIN_REQUESTED", "QUEUED", {
             "alerts": alerts, "label_cutoff": as_of, "trigger_evidence_id": trigger_id}, event_id)
 
@@ -381,15 +388,20 @@ class Agent:
                    "data_last_date": history[-1]["date"] if history else None,
                    "trigger": f"drift:{event_id}"}
         lineage = {"trigger_evidence_id": request.get("trigger_evidence_id")}
+        before = self.store.get("probation")
         try:
-            result = lifecycle.train_candidate(self.registry, history, context)
+            with self._model_lock:
+                result = self._train_on_probation(history, context, event_id)
         except model.InsufficientData as error:
+            self.store.set("probation", before)
             self._close_request(request, {**request, "blocked": True, "rows": len(history)})
             self.trace("TRAIN", "BLOCKED_INSUFFICIENT_DATA",
                        {"reason": str(error), **context, **lineage}, event_id)
             return
         except Exception as error:
             log.exception("training failed")
+            if (self.registry.pointer() or {}).get("version") == (before or {}).get("version"):
+                self.store.set("probation", before)
             self._close_request(request, None)
             self.store.increment("retrains_failed")
             self.trace("TRAIN", "FAILED", {"error": type(error).__name__, **context, **lineage},
@@ -406,10 +418,6 @@ class Agent:
             "criteria": gate["criteria"], "checks": gate["checks"],
         }, event_id, version)
         serving = self._serving()[1]
-        if outcome == "promoted" and result["previous_version"]:
-            self.store.set("probation", {
-                "version": version, "previous": result["previous_version"],
-                "after": history[-1]["date"], "event_id": event_id})
         self.trace("PROMOTE" if outcome == "promoted" else "REJECT", outcome.upper(), {
             "previous_version": result["previous_version"],
             "previous_sha256": result["previous_sha256"], "candidate_version": version,
@@ -419,15 +427,48 @@ class Agent:
         }, event_id, version)
 
     # ---- probation -------------------------------------------------------------------------------
+    def _train_on_probation(self, history: list[dict], context: dict, event_id: str) -> dict:
+        """Run one attempt with the fallback recorded first, so a crash cannot lose it.
+
+        The fallback is the last model that finished probation, even after repeated promotions.
+        """
+        open_trial = self.store.get("probation")
+        serving = self._serving()[1]
+        if not serving:
+            return lifecycle.train_candidate(self.registry, history, context)
+        intent = {"version": None, "previous": serving["model_version"],
+                  "after": history[-1]["date"], "event_id": event_id}
+        if open_trial:
+            intent = dict(open_trial)
+        self.store.set("probation", intent)
+        result = lifecycle.train_candidate(self.registry, history, context)
+        if result["outcome"] == "promoted":
+            self.store.set("probation", {**intent, "version": result["model_version"],
+                           "after": history[-1]["date"], "event_id": event_id})
+        else:
+            self.store.set("probation", open_trial)
+        return result
+
     def check_probation(self) -> None:
-        """Shadow-score the replaced model; restore it if the promoted one does clearly worse."""
+        """Shadow-score the last proven model; restore it if the promoted one does clearly worse."""
+        if not self._model_lock.acquire(blocking=False):
+            return  # a promotion is in progress; look again next cycle
+        try:
+            self._judge_probation()
+        finally:
+            self._model_lock.release()
+
+    def _judge_probation(self) -> None:
         trial = self.store.get("probation")
         if not trial:
             return
         pointer = self.registry.pointer()
-        if not pointer or pointer["version"] != trial["version"]:
+        if not pointer or pointer["version"] == trial["previous"]:
             self.store.set("probation", None)
             return
+        if pointer["version"] != trial["version"]:  # promoted just before a crash, or manually
+            trial = {**trial, "version": pointer["version"]}
+            self.store.set("probation", trial)
         history = self.store.history(self.s.session_id)
         position = {b["date"]: i for i, b in enumerate(history)}
         events = [e for e in self._matured()
@@ -450,15 +491,16 @@ class Agent:
         details = {"labels": len(events), "promoted_brier": new, "previous_brier": old,
                    "margin": PROBATION_MARGIN, "promoted_version": trial["version"],
                    "previous_version": trial["previous"]}
-        self.store.set("probation", None)
         if new > old + PROBATION_MARGIN:
-            restored = self.registry.rollback("worse than the previous model during probation")
+            restored = self.registry.rollback(
+                "worse than the previous model during probation", to=trial["previous"])
             sha = self.registry.manifest(restored)["model_sha256"]
             self.trace("PROMOTE", "ROLLED_BACK", {**details, "serving_version": restored,
                        "serving_sha256": sha}, trial["event_id"], restored)
         else:
             self.trace("QUALITY_CHECK", "PROBATION_PASSED", details, trial["event_id"],
                        trial["version"])
+        self.store.set("probation", None)  # only after the action: a crash repeats the check
 
     # ---- evidence --------------------------------------------------------------------------------
     def deliver_evidence(self) -> None:

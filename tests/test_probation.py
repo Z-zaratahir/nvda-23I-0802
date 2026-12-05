@@ -52,3 +52,27 @@ def test_synthetic_drift_changes_only_later_bars():
     assert plain[:5] == shifted[:5]
     assert np.mean([b["volume"] for b in shifted[5:]]) > 4 * np.mean(
         [b["volume"] for b in plain[5:]])
+
+
+def test_second_promotion_keeps_the_last_proven_model_as_fallback(rig):
+    proven, first = trial(rig, p_new=0.5, p_old=0.5)
+    history = rig.server.bars
+    result = rig.agent._train_on_probation(history, {}, "evt-0100")
+    assert result["outcome"] == "promoted"
+    state = rig.agent.store.get("probation")
+    assert (state["previous"], state["version"]) == (proven, result["model_version"])
+
+
+def test_promotion_interrupted_before_recording_is_recovered(rig):
+    old, new = trial(rig, p_new=0.95, p_old=0.5)
+    rig.agent.store.set("probation", {**rig.agent.store.get("probation"), "version": None})
+    rig.new_agent().check_probation()  # a restarted process
+    assert rig.models.serving()[1]["model_version"] == old
+
+
+def test_too_few_labels_keeps_the_trial_open(rig):
+    trial(rig, p_new=0.95, p_old=0.5)
+    state = rig.agent.store.get("probation")
+    rig.agent.store.set("probation", {**state, "after": rig.server.bars[-5]["date"]})
+    rig.agent.check_probation()
+    assert rig.agent.store.get("probation") is not None

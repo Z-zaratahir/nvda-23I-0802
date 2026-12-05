@@ -1,6 +1,7 @@
 # Drift response plan
 
-Status (D037-D039): **partly built.** Built and tested: alert naming and episodes, immediate retraining, the gate (step 5), probation with rollback (step 7). Not built: the guard (2), candidate set and selection window (3, 4), follow-ups (6) and reframing. The detector missed its targets. It is built and measured in S5; parts that miss their targets are dropped and reported.
+Status (D037-D039): **partly built.** Built and tested: alert naming and episodes, immediate retraining, the gate (step 5), probation with rollback (step 7). Not built: the guard (2), candidate set and selection window (3, 4), follow-ups (6) and reframing. The detector missed its targets. 
+As built: training runs in a background thread; an alert episode closes at the first event below threshold or after 20 events; the fallback during probation is the last proven model. The rollback false-trigger target (at most 10% of no-drift runs) was **not measured**.
 
 ## What the specification requires
 Every new actionable alert starts retraining automatically; a blocked retrain is recorded and resumed; a candidate serves only after passing fixed checks; a failing one never replaces the incumbent; triggers, results and decisions are recorded; events are still answered within the deadline or with a justified abstention.

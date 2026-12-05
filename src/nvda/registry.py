@@ -103,11 +103,11 @@ class Registry:
     def reject(self, version: str, gate: dict) -> None:
         self._mark(version, status="rejected", gate=gate)
 
-    def rollback(self, reason: str) -> str:
+    def rollback(self, reason: str, to: str | None = None) -> str:
         current = self.pointer()
-        if not current or not current.get("previous"):
+        if not current or not (to or current.get("previous")):
             raise ModelUnavailable("no previous model to roll back to")
-        target = current["previous"]
+        target = to or current["previous"]
         self.load(target)
         try:
             self._mark(current["version"], status="rolled_back", rollback_reason=reason)

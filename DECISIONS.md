@@ -38,7 +38,7 @@ IDs match the decision log in README.md, which holds alternatives and reasons.
 | D032 | after fixing credentials a restart is needed; a long outage can still miss the deadline | covered by tests or stated as a limitation |
 | D033 | older invalid rows are dropped and features bridge them; as D008 | covered by tests or stated as a limitation |
 | D034 | /prediction/latest stays 404 offline; local inspection of envelopes uses the mock rehearsal | covered by tests or stated as a limitation |
-| D035 | known weak: 23% control alarm rate per 40 events, 35% detection of doubled volume; targets of D015 are not met yet | covered by tests or stated as a limitation |
+| D035 | known weak: 23% control alarm rate per 40 events, 34% detection of doubled volume; targets of D015 are not met yet | covered by tests or stated as a limitation |
 | D036 | mock fidelity is limited to the written contract; the real server may differ | covered by tests or stated as a limitation |
 | D037 | targets of D015 missed: control 23% (max 10%), volatility 55% (min 70%), volume 34% (min 60%); only mean shift met (81%) | reported as measured |
 | D038 | needs 20 later labels, so a short replay may never decide; not reached in the rehearsal | reported as measured |
@@ -74,6 +74,7 @@ Unvalidated thresholds (+0.005, 60% jump, 20-session cooldown, 312-label minimum
 | 2026-12-05 | rehearsal missed 2 of 8 events | mock now waits for the first poll | 8 of 8 |
 | 2026-12-05 | reset the rehearsal project volumes (created minutes earlier by this work) to get a clean run | no other volumes touched | noted |
 | 2026-12-05 | the S4 report and P009 stated 84 tests; the count at that commit was 83 (the summary line had been overwritten in the terminal and the figure was not read from output) | corrected here | 86 after S5 |
+| 2026-12-05 | S5 review: an alert could be lost on a crash; a second promotion replaced the proven fallback; promotion and rollback could overlap; claimed tests did not exist | fixed and tested | see tests |
 
 ## Reflection so far: what the assistance got wrong
 - A scanner rule matched across lines; found by the hook itself, fixed and tested with fake values.
@@ -86,3 +87,4 @@ Unvalidated thresholds (+0.005, 60% jump, 20-session cooldown, 312-label minimum
 - A rehearsal appeared to start although the build had failed; checking the build exit code and image time exposed it.
 - The first agent version passed its own tests while mislabelling outcomes across gaps and dropping concurrent retrain requests; an independent review found both.
 - A test count was reported without having been read from the output; it was off by one.
+- Documentation described tests for resumed retraining that had not been written.

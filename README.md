@@ -34,9 +34,9 @@ python -m nvda.evaluation development out.json   # walk-forward (host, PYTHONPAT
 
 ## Drift and lifecycle
 - Statistics per event: volatility log ratio, mean-return z and volume shift (last 20 sessions against the previous 252), and a calibration z over 40 matured predictions. Two consecutive exceedances raise an alert, which starts retraining.
-- Measured on development rows (600 synthetic bootstrap runs of 40 events): false alarms 23%; detected doubled volatility 55%, mean shift of -1% a day 81%, doubled volume 34%. The detector is weak.
-- Synthetic drift rehearsal (6x volatility, 8x volume): one candidate promoted, one rejected, all 18 submissions accepted. The model scored worse than the baseline under that drift (0.279 against 0.251).
-- A promoted model is rolled back if it does clearly worse than its predecessor over 20 later labels.
+- Measured on development rows (600 synthetic bootstrap runs of 40 events): false alarms from the three data statistics 23% (calibration z not included); detected doubled volatility 55%, mean shift of -1% a day 81%, doubled volume 34%. The detector is weak.
+- Synthetic drift rehearsal (6x volatility, 8x volume): one candidate promoted, one rejected, all 18 submissions accepted. Over all 18 rehearsal events, including those before the drift, the model scored worse than the baseline (0.279 against 0.251).
+- After a drift promotion the model is rolled back to the last proven one if it does clearly worse over 20 later labels (covered by tests; its false-trigger rate was not measured).
 
 ## Results
 | Evaluation | n | Brier | Baseline | Skill | Accuracy | Balanced accuracy |
@@ -120,3 +120,4 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | S4 merge | merge conditions met | CI, `git merge --no-ff` | CI passed on main | CI run 47494723163 | d1886c7 |
 | S5 detector experiment | one declared attempt against fixed targets | `python scripts/drift_experiment.py` | alternative rejected; targets mostly missed | evidence/drift/experiment.json | see git log |
 | S5 rollback and rehearsal | lifecycle under synthetic drift | `pytest`, compose mock with MOCK_DRIFT_AFTER=3 | alert, retrain, one promote, one reject; rollback covered by tests only | evidence/drift/ | see git log |
+| S5 review fixes | crash and overlap faults in alert and probation handling | `pytest` | alert saved before it is marked active; proven fallback kept; lock around promotion and rollback; blocked retrain resumes | tests/test_probation.py, tests/test_agent.py | see git log |
