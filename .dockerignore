@@ -1,0 +1,14 @@
+# allow list: nothing enters the build context unless named here
+*
+!requirements.txt
+!requirements-dev.txt
+!pyproject.toml
+!src/
+!tests/
+!scripts/
+!.dvc/config
+!data/*.dvc
+!dvc-storage/
+**/__pycache__
+**/*.pyc
+**/.env*

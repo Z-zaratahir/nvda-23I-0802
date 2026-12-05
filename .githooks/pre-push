@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+source "$(dirname "$0")/check"
+if git log --all --name-only --format= | grep -vx '.env.example' | grep -E "$forbidden"; then
+  echo "forbidden file in history" >&2; exit 1
+fi
+gitleaks git --redact=100 --no-banner --log-opts="--all" .
