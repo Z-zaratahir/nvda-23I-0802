@@ -20,6 +20,8 @@ IDs match the decision log in README.md, which holds alternatives and reasons.
 | D014 | CI must exist before the first merge | skeleton built in S2 |
 | D015 | targets may be unreachable for volume | report as missed; do not lower |
 | D016 | replay data basis may differ from development data | same as D002 |
+| D017 | source, prompt logs, data and commit author email are visible to anyone, including other students, before the deadline | secret and path scans before every push; instructor addresses never committed; reversible in settings, but copies already made cannot be recalled |
+| D018 | a collaborator on a personal repository gets write access; GitHub offers no read-only role there | accepted; force pushes blocked by ruleset if available |
 
 Inspection (evidence/phase1/inspect.py) printed per-year summaries over the whole file, including the later holdout period. Model and drift measurements excluded those rows.
 
