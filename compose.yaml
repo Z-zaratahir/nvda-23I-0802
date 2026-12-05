@@ -1,0 +1,27 @@
+name: nvda
+
+services:
+  app:
+    build:
+      context: .
+      target: runtime
+    image: nvda-app:local
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    mem_limit: 1g
+    restart: unless-stopped
+
+  test:
+    profiles: [test]
+    build:
+      context: .
+      target: test
+    image: nvda-test:local

@@ -1,5 +1,2 @@
--r requirements.txt
+-r requirements-test.txt
 dvc==3.67.1
-httpx==0.29.0
-pytest==9.2.0
-ruff==0.17.6

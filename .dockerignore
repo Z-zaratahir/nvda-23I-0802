@@ -1,7 +1,7 @@
 # allow list: nothing enters the build context unless named here
 *
 !requirements.txt
-!requirements-dev.txt
+!requirements-test.txt
 !pyproject.toml
 !src/
 !tests/

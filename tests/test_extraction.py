@@ -18,7 +18,8 @@ def test_extracts_only_nvda_without_reformatting(tmp_path):
     source, target = tmp_path / "all.csv", tmp_path / "nvda.csv"
     source.write_text(SOURCE)
     assert run(source, target).returncode == 0
-    assert target.read_bytes() == b"date,open,high,low,close,volume\n2025-03-06,120.00,124,119,123,20\n"
+    expected = b"date,open,high,low,close,volume\n2025-03-06,120.00,124,119,123,20\n"
+    assert target.read_bytes() == expected
     assert source.read_text() == SOURCE
     assert run(source, target, "--check").returncode == 0
     target.write_text("changed\n")
