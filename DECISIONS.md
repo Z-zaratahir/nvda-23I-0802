@@ -22,6 +22,14 @@ IDs match the decision log in README.md, which holds alternatives and reasons.
 | D016 | replay data basis may differ from development data | same as D002 |
 | D017 | source, prompt logs, data and commit author email are visible to anyone, including other students, before the deadline | secret and path scans before every push; instructor addresses never committed; reversible in settings, but copies already made cannot be recalled |
 | D018 | a collaborator on a personal repository gets write access; GitHub offers no read-only role there | accepted; force pushes blocked by ruleset if available |
+| D019 | Force-push ruleset is not enforced on a private repository without GitHub Pro (HTTP 403). No force push is made. | see README |
+| D020 | Hooks must be enabled per clone with make hooks. | see README |
+| D021 | Rule covers three named variables; other secrets rely on default rules. | see README |
+| D022 | v1 excludes exactly the final holdout period. | see README |
+| D023 | Needs 372 matured labels; may not fully trigger in a short replay. | see README |
+| D024 | Image carries one data snapshot until rebuilt. | see README |
+| D025 | Time for items 1-4 is tight. | see README |
+| D026 | more candidates means more chances to pass a noisy gate by luck | triggered only on listed conditions; separate selection and gate windows; probation and rollback |
 
 Inspection (evidence/phase1/inspect.py) printed per-year summaries over the whole file, including the later holdout period. Model and drift measurements excluded those rows.
 
@@ -41,3 +49,6 @@ Unvalidated thresholds (+0.005, 60% jump, 20-session cooldown, 312-label minimum
 | 2026-12-05 | the review-fix script stopped on a text mismatch but the commit still ran with only the transcript staged | corrected the script and amended the unpushed commit | commit content matches its message |
 | 2026-12-05 | installed gh has no --accept-visibility-change-consequences flag | used the REST API | visibility public |
 | 2026-12-05 | collaborator invitation returned 403 Repository has been locked just after the visibility change | retried | invitation created |
+| 2026-12-05 | pre-commit scan failed on .env.example (false positive in the custom rule) | stopped, told the user, fixed after approval | scan clean; real-looking values still blocked |
+| 2026-12-05 | a lint fix by sed did not apply; commit with tests was made while ruff still failed because the script did not check the saved exit codes | fixed in a follow-up commit; script now fails on any non-zero exit | all checks exit 0 |
+| 2026-12-05 | image build with pip exceeded 10 minutes | stopped it; switched to uv and removed DVC from the test image | see compose_smoke.txt |

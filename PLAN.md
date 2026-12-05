@@ -147,3 +147,4 @@ One time-boxed attempt (20 minutes) in S5, development rows only: no-drift contr
 | 2026-12-05T05:54:28Z | approved; sections S1-S8 and deadline; drift targets; answers to questions | user response |
 | 2026-12-05T05:57:34Z | review fixes: drift settings configurable offline, DRIFT_UNSAFE rule, invalid-row handling, holdout order, gate overlap wording | S1 review |
 | 2026-12-05T05:59:16Z | repository public; instructor invited (D017, D018) | user instruction |
+| 2026-12-05T06:33:33Z | deadline 14:29 PKT; priority order replaces section targets (D025); drift response design (D023, docs/drift_response.md) | user instruction |
