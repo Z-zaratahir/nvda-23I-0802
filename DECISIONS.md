@@ -39,3 +39,5 @@ Unvalidated thresholds (+0.005, 60% jump, 20-session cooldown, 312-label minimum
 | 2026-12-05 | review: evidence/phase1/explore.py docstring says the final rows are never loaded; it reads the file and then slices | noted here, evidence file left as run | exclusion from measurements holds |
 | 2026-12-05 | review: evidence/phase1/explore.txt contains the Windows short user name and home path | left in place pending user preference | open |
 | 2026-12-05 | the review-fix script stopped on a text mismatch but the commit still ran with only the transcript staged | corrected the script and amended the unpushed commit | commit content matches its message |
+| 2026-12-05 | installed gh has no --accept-visibility-change-consequences flag | used the REST API | visibility public |
+| 2026-12-05 | collaborator invitation returned 403 Repository has been locked just after the visibility change | retried | invitation created |

@@ -26,8 +26,8 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | D014 | 2026-12-05T05:54:28Z | accepted (user) | merge into main only when tests and CI pass and review finds no blockers | ask before each merge | saves time without dropping the check | CI not yet built | 38cddd4 |
 | D015 | 2026-12-05T05:54:28Z | accepted | drift targets fixed before testing: control alarms <=10% per 40 events; volatility and mean shift detection >=70%; volume >=60%; one 20-minute attempt | tune until it looks good; keep the current detector unchanged | prevents choosing targets after seeing results | current detector misses them: evidence/phase1/explore.txt | 38cddd4 |
 | D016 | 2026-12-05T05:54:28Z | accepted (user) | price adjustment basis unknown, recorded as a limitation; no re-adjustment (confirms D002) | assume a basis | not supplied | none available | 38cddd4 |
-| D017 | 2026-12-05T05:59:16Z | accepted (user) | repository made public, replacing the private choice in D012; DVC packaging and private image (D013) unchanged | keep private and invite only | user instruction | repository visibility | pending |
-| D018 | 2026-12-05T05:59:16Z | accepted (user) | invite instructor GitHub account hammadmajeed as collaborator; user supplied the username; pushes need no further confirmation | rely on public read access only | instructor access | collaborator invitation | pending |
+| D017 | 2026-12-05T05:59:16Z | accepted (user) | repository made public, replacing the private choice in D012; DVC packaging and private image (D013) unchanged | keep private and invite only | user instruction | repository visibility | f88d006 |
+| D018 | 2026-12-05T05:59:16Z | accepted (user) | invite instructor GitHub account hammadmajeed as collaborator; user supplied the username; pushes need no further confirmation | rely on public read access only | instructor access | collaborator invitation | f88d006 |
 
 ## Limitations (so far)
 - The price and volume adjustment basis of the supplied data is unknown.
@@ -41,3 +41,4 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | S1 initial plan | plan before implementation | `git commit` | committed | PLAN.md, evidence/phase1/ | f0be924 |
 | S1 approval | record answers, sections, drift targets | `git commit`, history scan | no forbidden paths or token patterns | PLAN.md | 38cddd4 |
 | S1 review | independent read-only review before first push | review of tracked files and history | no blockers; design findings fixed | evidence/transcripts/P002.md | see git log |
+| S1 publish | push, public repository, instructor invitation, block force pushes | `git push`, `gh api` | main pushed; visibility public; invitation to hammadmajeed pending (write); ruleset 28805621 active. First visibility flag unsupported by installed gh; first invitation returned 403 repository locked and succeeded on retry | repository settings | f88d006 |
