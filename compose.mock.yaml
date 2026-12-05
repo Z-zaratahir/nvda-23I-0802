@@ -20,5 +20,6 @@ services:
       MARKET_API_TOKEN: fake-token
       SESSION_ID: mock-01
       ROLL_NO: 23I-0802
-      MOCK_EVENTS: "8"
-      MOCK_PACE_SECONDS: "6"
+      MOCK_EVENTS: "${MOCK_EVENTS:-8}"
+      MOCK_PACE_SECONDS: "${MOCK_PACE_SECONDS:-6}"
+      MOCK_DRIFT_AFTER: "${MOCK_DRIFT_AFTER:-}"

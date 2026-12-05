@@ -1,0 +1,59 @@
+{
+  "development_rows": 1007,
+  "runs_per_cell": 600,
+  "events": 40,
+  "targets": {
+    "control_max": 0.1,
+    "volatility_x2_min": 0.7,
+    "mean_minus_1pct_min": 0.7,
+    "volume_x2_min": 0.6
+  },
+  "A_current": {
+    "thresholds": {
+      "volatility_log_ratio": 1.057,
+      "return_mean_z": 2.445,
+      "volume_shift": 2.654
+    },
+    "volume_reference": 252,
+    "control": {
+      "alarm_rate": 0.22833333333333333,
+      "median_delay_events": 15.0
+    },
+    "synthetic_volatility_x2": {
+      "alarm_rate": 0.55,
+      "median_delay_events": 17.0
+    },
+    "synthetic_mean_minus_1pct": {
+      "alarm_rate": 0.8116666666666666,
+      "median_delay_events": 19.0
+    },
+    "synthetic_volume_x2": {
+      "alarm_rate": 0.3433333333333333,
+      "median_delay_events": 18.0
+    }
+  },
+  "B_candidate": {
+    "thresholds": {
+      "volatility_log_ratio": 1.259,
+      "return_mean_z": 3.571,
+      "volume_shift": 2.656
+    },
+    "volume_reference": 60,
+    "control": {
+      "alarm_rate": 0.07833333333333334,
+      "median_delay_events": 18.0
+    },
+    "synthetic_volatility_x2": {
+      "alarm_rate": 0.2866666666666667,
+      "median_delay_events": 20.0
+    },
+    "synthetic_mean_minus_1pct": {
+      "alarm_rate": 0.2633333333333333,
+      "median_delay_events": 22.0
+    },
+    "synthetic_volume_x2": {
+      "alarm_rate": 0.29,
+      "median_delay_events": 17.0
+    }
+  }
+}

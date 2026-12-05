@@ -32,6 +32,12 @@ python -m nvda.evaluation development out.json   # walk-forward (host, PYTHONPAT
 - Endpoints: `/health`, `/ready`, `/prediction/latest`, `/metrics`, `/agent/status`. Agent `state` is the outcome of the last action (for example ACCEPTED, DETECTED); `last_action` is the contract action name.
 - Logs on the evidence volume: `predictions.jsonl`, `agent_events.jsonl`, `agent_receipts.jsonl`, `snapshots/`.
 
+## Drift and lifecycle
+- Statistics per event: volatility log ratio, mean-return z and volume shift (last 20 sessions against the previous 252), and a calibration z over 40 matured predictions. Two consecutive exceedances raise an alert, which starts retraining.
+- Measured on development rows (600 synthetic bootstrap runs of 40 events): false alarms 23%; detected doubled volatility 55%, mean shift of -1% a day 81%, doubled volume 34%. The detector is weak.
+- Synthetic drift rehearsal (6x volatility, 8x volume): one candidate promoted, one rejected, all 18 submissions accepted. The model scored worse than the baseline under that drift (0.279 against 0.251).
+- A promoted model is rolled back if it does clearly worse than its predecessor over 20 later labels.
+
 ## Results
 | Evaluation | n | Brier | Baseline | Skill | Accuracy | Balanced accuracy |
 |---|---:|---:|---:|---:|---:|---:|
@@ -81,6 +87,9 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | D034 | 2026-12-05T07:18:20Z | accepted | offline mode makes no network call and publishes no prediction envelope; it traces validation, drift and a local probability | submit-shaped envelope with a guessed next date | the next trading date is supplied by the server and must not be computed | tests/test_api.py | see git log |
 | D035 | 2026-12-05T07:18:20Z | accepted | data drift detector uses thresholds [1.057, 2.445, 2.654] and calibration z 2.5 from exploration; a new alert starts retraining in a background thread | wait for the improvement attempt; subprocess | automatic retraining is mandatory and must be wired now | evidence/phase1/explore.txt; tests/test_agent.py | see git log |
 | D036 | 2026-12-05T07:18:20Z | accepted | local mock of the instructor contract with synthetic continuation bars and a compose override for rehearsal | record-and-replay of real calls | no instructor service is available in development | compose.mock.yaml | see git log |
+| D037 | 2026-12-05T07:43:18Z | accepted | keep the current drift detector; the single declared alternative is rejected | volume against 60 sessions with bootstrap-calibrated thresholds; keep tuning | alternative met only the control target and lost most detection; a false alarm is limited by the gate | evidence/drift/experiment.json | see git log |
+| D038 | 2026-12-05T07:43:18Z | accepted | probation: after a drift promotion, shadow-score the previous model and roll back if the new Brier is worse by more than 0.01 over 20 matured labels | no automatic rollback; shorter probation | a 60-label gate can pass a model that then does worse | tests/test_probation.py | see git log |
+| D039 | 2026-12-05T07:43:18Z | accepted | probability damping, candidate set, separate selection window, follow-up retrains and reframing are designed but not built; supersedes the proposals D023 and D026 | build them in the remaining time | mandatory monitoring, alerting and publication come first | docs/drift_response.md | see git log |
 
 ## Limitations (so far)
 - The price and volume adjustment basis of the supplied data is unknown.
@@ -108,3 +117,6 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | S4 agent and API | contract behaviour | `pytest` | all tests pass against the mock | tests/test_agent.py, tests/test_api.py | see git log |
 | S4 review fixes | six blockers: label gaps, lost retrain request, abandoned receipt recovery, missing lineage, unbounded waits, undecided events | review, tests, re-review | no blockers remaining | tests/test_agent.py | see git log |
 | S4 rehearsal | end to end in containers | compose mock override | first run used a stale image after a failed build; second missed 2 events because the mock released before the app listened; final run 8 of 8 accepted and settled, restart added nothing | evidence/replay/ | see git log |
+| S4 merge | merge conditions met | CI, `git merge --no-ff` | CI passed on main | CI run 47494723163 | d1886c7 |
+| S5 detector experiment | one declared attempt against fixed targets | `python scripts/drift_experiment.py` | alternative rejected; targets mostly missed | evidence/drift/experiment.json | see git log |
+| S5 rollback and rehearsal | lifecycle under synthetic drift | `pytest`, compose mock with MOCK_DRIFT_AFTER=3 | alert, retrain, one promote, one reject; rollback covered by tests only | evidence/drift/ | see git log |

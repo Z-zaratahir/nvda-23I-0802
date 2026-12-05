@@ -24,6 +24,8 @@ BASIS_BREAK = 0.60
 PERMANENT = (409, 413, 422)
 AUTH = (401, 403)
 EVIDENCE_PER_CYCLE = 10
+PROBATION_LABELS = 20
+PROBATION_MARGIN = 0.01
 MAX_WAIT = 300.0
 ABSTAIN_MARGIN = 15.0
 CENTRAL_ACTIONS = {"VALIDATE", "DRIFT_CHECK", "RETRAIN_REQUESTED", "TRAIN", "QUALITY_CHECK",
@@ -120,6 +122,7 @@ class Agent:
             self._finish()
         self.retry_pending()
         self.retrain_if_pending()
+        self.check_probation()
         self.deliver_evidence()
         pending = [t for t in self._retry_at.values() if t > time.monotonic()]
         return min([wait, *[max(t - time.monotonic(), 0.5) for t in pending]])
@@ -403,6 +406,10 @@ class Agent:
             "criteria": gate["criteria"], "checks": gate["checks"],
         }, event_id, version)
         serving = self._serving()[1]
+        if outcome == "promoted" and result["previous_version"]:
+            self.store.set("probation", {
+                "version": version, "previous": result["previous_version"],
+                "after": history[-1]["date"], "event_id": event_id})
         self.trace("PROMOTE" if outcome == "promoted" else "REJECT", outcome.upper(), {
             "previous_version": result["previous_version"],
             "previous_sha256": result["previous_sha256"], "candidate_version": version,
@@ -410,6 +417,48 @@ class Agent:
             "serving_version": serving["model_version"] if serving else None,
             "serving_sha256": serving["model_sha256"] if serving else None,
         }, event_id, version)
+
+    # ---- probation -------------------------------------------------------------------------------
+    def check_probation(self) -> None:
+        """Shadow-score the replaced model; restore it if the promoted one does clearly worse."""
+        trial = self.store.get("probation")
+        if not trial:
+            return
+        pointer = self.registry.pointer()
+        if not pointer or pointer["version"] != trial["version"]:
+            self.store.set("probation", None)
+            return
+        history = self.store.history(self.s.session_id)
+        position = {b["date"]: i for i, b in enumerate(history)}
+        events = [e for e in self._matured()
+                  if e["as_of"] >= trial["after"] and e["as_of"] in position
+                  and position[e["as_of"]] >= features.MIN_ROWS - 1]
+        if len(events) < PROBATION_LABELS:
+            return
+        events = events[:PROBATION_LABELS]
+        x = features.build(history)[[position[e["as_of"]] for e in events]]
+        try:
+            promoted = model.predict(self.registry.load(trial["version"])[0], x)
+            shadow = model.predict(self.registry.load(trial["previous"])[0], x)
+        except ModelUnavailable as error:
+            self.store.set("probation", None)
+            self.trace("ERROR", "PROBATION_UNAVAILABLE", {"error": str(error)}, trial["event_id"])
+            return
+        outcomes = [e["outcome"] for e in events]
+        new = float(((promoted - outcomes) ** 2).mean())
+        old = float(((shadow - outcomes) ** 2).mean())
+        details = {"labels": len(events), "promoted_brier": new, "previous_brier": old,
+                   "margin": PROBATION_MARGIN, "promoted_version": trial["version"],
+                   "previous_version": trial["previous"]}
+        self.store.set("probation", None)
+        if new > old + PROBATION_MARGIN:
+            restored = self.registry.rollback("worse than the previous model during probation")
+            sha = self.registry.manifest(restored)["model_sha256"]
+            self.trace("PROMOTE", "ROLLED_BACK", {**details, "serving_version": restored,
+                       "serving_sha256": sha}, trial["event_id"], restored)
+        else:
+            self.trace("QUALITY_CHECK", "PROBATION_PASSED", details, trial["event_id"],
+                       trial["version"])
 
     # ---- evidence --------------------------------------------------------------------------------
     def deliver_evidence(self) -> None:

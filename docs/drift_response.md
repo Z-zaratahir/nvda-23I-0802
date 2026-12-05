@@ -1,6 +1,6 @@
 # Drift response plan
 
-Status: **proposed design, not yet implemented or tested** (D023). It is built and measured in S5; parts that miss their targets are dropped and reported.
+Status (D037-D039): **partly built.** Built and tested: alert naming and episodes, immediate retraining, the gate (step 5), probation with rollback (step 7). Not built: the guard (2), candidate set and selection window (3, 4), follow-ups (6) and reframing. The detector missed its targets. It is built and measured in S5; parts that miss their targets are dropped and reported.
 
 ## What the specification requires
 Every new actionable alert starts retraining automatically; a blocked retrain is recorded and resumed; a candidate serves only after passing fixed checks; a failing one never replaces the incumbent; triggers, results and decisions are recorded; events are still answered within the deadline or with a justified abstention.
