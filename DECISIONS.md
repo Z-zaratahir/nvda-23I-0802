@@ -11,7 +11,7 @@ IDs match the decision log in README.md, which holds alternatives and reasons.
 | D005 | One stock, one regime, about 500 scored days | intervals reported with point estimates |
 | D006 | Control alarm rate 22.8% per 40 events; volume x2 detected 35%; first-half thresholds give 6.85 episodes per 252 | one bounded improvement in chunk 6, then freeze; final thresholds and rationale recorded here |
 | D007 | 60 labels cannot resolve small Brier differences; incumbent may have seen the window | baseline condition; overlap flagged in the record |
-| D008 | Predicting through a real regime change | probabilities stay near the base rate under strong regularisation |
+| D008 | Predicting through a real regime change | probabilities stay near the base rate under strong regularisation; abstention rule changed after review to a 60% close-to-close jump |
 | D009 | Policy is rule based | every choice traced with its inputs |
 | D010 | Committed DVC remote grows the repository; Slack and GHCR access unverified | data is about 55 KB; verify both early |
 | D011 | 186 minutes remained at approval; pauses consume part of it | report time at each pause |
@@ -23,7 +23,7 @@ IDs match the decision log in README.md, which holds alternatives and reasons.
 
 Inspection (evidence/phase1/inspect.py) printed per-year summaries over the whole file, including the later holdout period. Model and drift measurements excluded those rows.
 
-Unvalidated thresholds (+0.005, 10 standard deviations, 20-session cooldown, 312-label minimum) are proposals until their checks run.
+Unvalidated thresholds (+0.005, 60% jump, 20-session cooldown, 312-label minimum) are proposals until their checks run.
 
 ## Debugging log
 
@@ -34,3 +34,6 @@ Unvalidated thresholds (+0.005, 10 standard deviations, 20-session cooldown, 312
 | 2026-12-05 | that variable then broke copying to the UNC project path (read-only file system error) | unset it for the copy | copied |
 | 2026-12-05 | exploration printed NumPy 1.x/2.x import errors from system dist-packages pulled in by pandas optional imports | results still produced; not investigated further | project must use an isolated environment with pinned versions |
 | 2026-12-05 | transcript export failed twice: backslashes in the redaction pattern were collapsed in the shell | built the character class in code | exported; leak checks found nothing |
+| 2026-12-05 | review: evidence/phase1/explore.py docstring says the final rows are never loaded; it reads the file and then slices | noted here, evidence file left as run | exclusion from measurements holds |
+| 2026-12-05 | review: evidence/phase1/explore.txt contains the Windows short user name and home path | left in place pending user preference | open |
+| 2026-12-05 | the review-fix script stopped on a text mismatch but the commit still ran with only the transcript staged | corrected the script and amended the unpushed commit | commit content matches its message |

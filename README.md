@@ -17,15 +17,15 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | D005 | 2026-12-05T05:46:41Z | approved (plan) | expanding-origin walk-forward, 21-session blocks, last 252 rows scored once at the end; Brier and skill vs specified baseline | random split; single holdout | prevents leakage and selection on the final period | evidence/phase1/explore.py | f0be924 |
 | D006 | 2026-12-05T05:46:41Z | approved (plan) | drift: data statistics (W=20 vs 252) and matured-label calibration z (n=40, 2.5), 2-event persistence; thresholds not yet frozen | PSI; KS; performance only; data only | data checks react before labels; label check measures actual error | evidence/phase1/explore.txt; data detector is weak | f0be924 |
 | D007 | 2026-12-05T05:46:41Z | approved (plan) | gate: candidate Brier <= incumbent and <= baseline+0.005 on last 60 matured labels; promote evaluated artifact; keep previous for rollback | strict improvement margin; accuracy gate; refit after gate | daily noise makes large margins unreachable; serve exactly what was tested | not yet tested | f0be924 |
-| D008 | 2026-12-05T05:46:41Z | approved (plan) | abstain only for invalid recent data, too few rows, no model, or features beyond 10 training standard deviations | abstain on any drift; never abstain | missing or abstained scored events get Brier loss 1 | docs/task specification | f0be924 |
+| D008 | 2026-12-05T05:46:41Z | approved (plan) | abstain only for invalid recent data, too few rows, no model, or a close-to-close move above 60% | abstain on any drift; never abstain | missing or abstained scored events get Brier loss 1 | assignment scoring rule | f0be924 |
 | D009 | 2026-12-05T05:46:41Z | approved (plan) | deterministic agent policy, SQLite state, local mock; no LLM | LLM agent; Airflow | reproducible, no paid keys, restart-safe | not yet tested | f0be924 |
 | D010 | 2026-12-05T05:46:41Z | approved (plan) | Compose services app, mlflow, prometheus, alertmanager, grafana; DVC remote as committed directory; images on ghcr.io | cloud DVC remote; separate trainer service; Docker Hub | no extra credentials; fits 7.6 GB | not yet tested | f0be924 |
-| D011 | 2026-12-05T05:54:28Z | accepted (user) | sectioned delivery S1-S8 against a 13:59 Asia/Karachi deadline, pause after each section | continuous chunked execution | user instruction; allows review at each boundary | PLAN.md sections | pending |
-| D012 | 2026-12-05T05:54:28Z | accepted (user) | private repository nvda-23I-0802; DVC storage packaged in the repository, NVDA data only | cloud DVC remote; public repository | no extra credentials; fresh clone and CI can retrieve | not yet verified | pending |
-| D013 | 2026-12-05T05:54:28Z | accepted (user) | container image kept private; instructor access to be documented | public image | private submission | not yet published | pending |
-| D014 | 2026-12-05T05:54:28Z | accepted (user) | merge into main only when tests and CI pass and review finds no blockers | ask before each merge | saves time without dropping the check | CI not yet built | pending |
-| D015 | 2026-12-05T05:54:28Z | accepted | drift targets fixed before testing: control alarms <=10% per 40 events; volatility and mean shift detection >=70%; volume >=60%; one 20-minute attempt | tune until it looks good; keep the current detector unchanged | prevents choosing targets after seeing results | current detector misses them: evidence/phase1/explore.txt | pending |
-| D016 | 2026-12-05T05:54:28Z | accepted (user) | price adjustment basis unknown, recorded as a limitation; no re-adjustment (confirms D002) | assume a basis | not supplied | none available | pending |
+| D011 | 2026-12-05T05:54:28Z | accepted (user) | sectioned delivery S1-S8 against a 13:59 Asia/Karachi deadline, pause after each section | continuous chunked execution | user instruction; allows review at each boundary | PLAN.md sections | 38cddd4 |
+| D012 | 2026-12-05T05:54:28Z | accepted (user) | private repository nvda-23I-0802; DVC storage packaged in the repository, NVDA data only | cloud DVC remote; public repository | no extra credentials; fresh clone and CI can retrieve | not yet verified | 38cddd4 |
+| D013 | 2026-12-05T05:54:28Z | accepted (user) | container image kept private; instructor access to be documented | public image | private submission | not yet published | 38cddd4 |
+| D014 | 2026-12-05T05:54:28Z | accepted (user) | merge into main only when tests and CI pass and review finds no blockers | ask before each merge | saves time without dropping the check | CI not yet built | 38cddd4 |
+| D015 | 2026-12-05T05:54:28Z | accepted | drift targets fixed before testing: control alarms <=10% per 40 events; volatility and mean shift detection >=70%; volume >=60%; one 20-minute attempt | tune until it looks good; keep the current detector unchanged | prevents choosing targets after seeing results | current detector misses them: evidence/phase1/explore.txt | 38cddd4 |
+| D016 | 2026-12-05T05:54:28Z | accepted (user) | price adjustment basis unknown, recorded as a limitation; no re-adjustment (confirms D002) | assume a basis | not supplied | none available | 38cddd4 |
 
 ## Limitations (so far)
 - The price and volume adjustment basis of the supplied data is unknown.
@@ -35,4 +35,7 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 
 | Step | Reason | Commands | Observed result | Evidence | Commit |
 |---|---|---|---|---|---|
+| setup | ignore local environment file | `git commit` | committed | .gitignore | 3f83eba |
 | S1 initial plan | plan before implementation | `git commit` | committed | PLAN.md, evidence/phase1/ | f0be924 |
+| S1 approval | record answers, sections, drift targets | `git commit`, history scan | no forbidden paths or token patterns | PLAN.md | 38cddd4 |
+| S1 review | independent read-only review before first push | review of tracked files and history | no blockers; design findings fixed | evidence/transcripts/P002.md | see git log |

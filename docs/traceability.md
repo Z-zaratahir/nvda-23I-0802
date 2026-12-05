@@ -63,3 +63,9 @@ Status is updated only after the acceptance check has run: TODO, PASS, FAIL, UNV
 | C16 | submission.json with all keys; model manifest with version, hash, cutoff, data hash/DVC rev, MLflow run id, metrics | submission | schema check |
 | C17 | Repository nvda-23I-0802, instructor has read access, URL and final SHA submitted | submission | U confirms |
 | C18 | README states uncertainty, data availability, drift and no guarantee of returns | R02 | review |
+| C19 | Grafana covers data quality, drift, submissions, latency, model lifecycle; a data-quality or drift alert rule exists | R21, R22 | dashboard and rule inspection |
+| C20 | Submit before deadline_utc, retries only within it; a prediction or abstention for every event; never send MISSED; no manual submission | R19 | mock tests |
+| C21 | Obey server poll_seconds, ignore unknown keys, never compute the next date, no external market data | R18 | tests, review |
+| C22 | Replay agent starts automatically; offline/replay switch by configuration with the same compose command; state survives down/up | R14 | clean clone |
+| C23 | Archive raw snapshots and model artifacts; MLflow identifies the deployed model and promotion record | R11, R12 | inspection |
+| C24 | README covers start, test, train, architecture, limitations; all required logical files present | submission | file checklist |

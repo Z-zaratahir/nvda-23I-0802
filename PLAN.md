@@ -7,7 +7,7 @@ Source: evidence/phase1/inspect.txt.
 - 1259 rows, 2013-02-08 to 2018-02-07, six columns; unique, ascending, no weekends; no invalid OHLC, volume or non-finite values.
 - NVDA has every date that any ticker has in the raw file.
 - Extraction of the raw file's NVDA rows with LF endings is byte-identical to data/nvda.csv (sha256 `7d6111d0…e17d48`).
-- Largest daily move +29.8% (2016-11-11). Annualised volatility 0.21 (2013) to 0.47 (2016). Median volume roughly doubled in 2017.
+- Largest daily move +29.8% (2016-11-11). Annualised volatility 0.21 (2013) to 0.47 (2016). Median volume in 2017 was 14.4M against 9.0M in 2016.
 - 12 ties; UP fraction 0.541; return autocorrelation within ±0.06.
 - Price adjustment basis is **unknown**. Nothing is re-adjusted.
 
@@ -30,14 +30,14 @@ Source: evidence/phase1/explore.txt. Last 252 rows excluded from all model and d
 Ten scale-free features from rows up to t: 1/5/20-day log return, 20-day volatility, 5/20 volatility ratio, intraday range, close position in range, opening gap, log volume minus its 20-day median, close over 20-day mean. L2 logistic regression, C=0.01, standardised, trailing 500 labelled rows, fixed seed.
 
 ### Evaluation
-Expanding-origin walk-forward with 21-session blocks. Label of row t uses close t+1, so training at t uses rows up to t-1. Metrics: Brier, skill vs the instructor baseline (UP fraction of up to 60 matured transitions, clipped 0.05 to 0.95), accuracy, balanced accuracy, coverage. The last 252 rows are scored once, after the design is frozen.
+Expanding-origin walk-forward with 21-session blocks. Label of row t uses close t+1, so training at t uses rows up to t-1. Metrics: Brier, skill vs the instructor baseline (UP fraction of up to 60 matured transitions, clipped 0.05 to 0.95), accuracy, balanced accuracy, coverage. The last 252 rows are scored once, with the frozen design, in S3 before any fit on the second data snapshot. The first model trains on snapshot v1 (1007 rows); the v2 run then goes through the gate.
 
 ### Drift
 - Data drift, window W=20 against the 252 sessions before it: absolute log volatility ratio, mean-return z score, volume shift in robust units.
 - Performance/bias drift on matured labels: z = sum(y-p) / sqrt(sum p(1-p)) over the last 40, actionable at |z|>2.5.
 - Actionable alert: threshold exceeded on 2 consecutive events; a new alert only after the condition clears or 20 sessions pass.
 
-Measured so far:
+Measured so far (synthetic rows use the in-sample thresholds; performance figures come from an i.i.d. simulation with p=0.55, not model probabilities):
 
 | Check | Result |
 |---|---|
@@ -54,7 +54,7 @@ The data detector is weak, above all for volume. Chunk 6 runs one bounded improv
 - Candidate trains on matured rows before the last 60; both candidate and incumbent are scored on those 60.
 - Pass requires all of: Brier(candidate) <= Brier(incumbent); Brier(candidate) <= Brier(baseline) + 0.005; finite probabilities in [0.05, 0.95]; artifact reloads with identical output.
 - The exact evaluated artifact is promoted by an atomic pointer swap; the previous one is kept. Load or hash failure rolls back. A rejected candidate never touches the pointer.
-- Abstain: INVALID_DATA (invalid row among the last 21, or unverifiable snapshot), INSUFFICIENT_DATA (under 21 valid rows), MODEL_UNAVAILABLE. Older invalid rows are excluded and counted. Ordinary drift does not cause abstention; DRIFT_UNSAFE only when a feature is more than 10 training standard deviations out.
+- Abstain: INVALID_DATA (invalid row among the last 21, or unverifiable snapshot), INSUFFICIENT_DATA (under 21 valid rows), MODEL_UNAVAILABLE. Older invalid rows are excluded and counted; features and labels then use the neighbouring valid rows (the specification defines truth on the next valid close), and such transitions are flagged. Ordinary drift does not cause abstention; DRIFT_UNSAFE only when the latest close differs from the previous one by more than 60% (a likely basis break; largest move seen is 29.8%).
 
 ### Agent
 A deterministic policy over explicit tools (fetch, validate, drift_check, predict, submit, retrain, quality_check, promote/reject, deliver_evidence), chosen from observed state, each call traced to agent_events.jsonl. No LLM. SQLite (WAL) holds events, exact payloads, receipts, alert episodes and the evidence outbox, so restart resumes with the same payload. A mock instructor service implements the contract, including errors, malformed rows, repaired rows and synthetic drift.
@@ -81,7 +81,7 @@ Minutes are counted from approval and assume about 180 remain (see question 1). 
 | 8 | individual exercise (when issued) | | M | 135-150 | R04 (2) |
 | 9 | clean clone, final gate, submission.json | all | M, R | last 30 | R26-31 and fixes |
 
-Parallel: 4, 5 and 6 after chunk 3 fixes the interfaces (agent store, tool signatures, metric names, ports). Subagent A owns `.github/`, `monitoring/`; B owns `src/nvda/central/`, `mock/` and their tests; M owns everything else, `compose.yaml` and git. Reviewer checks each feature. Documentation is updated inside every chunk. Merges into main are asked for; GHCR publication needs the first one by minute 110.
+Parallel: 4, 5 and 6 after chunk 3 fixes the interfaces (agent store, tool signatures, metric names, ports). Stream A owns `.github/`, `monitoring/`; stream B owns `src/nvda/central/`, `mock/` and their tests; the main stream owns everything else, `compose.yaml` and git. Reviewer checks each feature. Documentation is updated inside every chunk. Merges into main are asked for; GHCR publication needs the first one by minute 110.
 
 If time runs short, cut in this order: Kubernetes (already excluded), Grafana panel polish, drift detector improvement. Never: tests, honest evidence, final verification.
 
@@ -121,11 +121,11 @@ One time-boxed attempt (20 minutes) in S5, development rows only: no-drift contr
 | A2 | Dataset arrived multi-stock; spec says NVDA only | use as is; filter | filter (user decision, D001) |
 | A3 | `trained_through` with next-day labels | last feature date; last close used by a label | last close used, always <= as_of |
 | A4 | Promote the evaluated artifact or refit on all rows | evaluated; refit | evaluated: the served model is the gated one, at the cost of 60 sessions of recency |
-| A5 | Incumbent may have trained on the validation window | compare anyway; wait for fresh labels | compare and flag it in the quality record; the baseline condition still binds |
+| A5 | Incumbent may have trained on the validation window | compare anyway; wait for fresh labels | compare, and record that the comparison is not out-of-sample for the incumbent (favours keeping it); the baseline condition still binds |
 | A6 | How much invalid data forces abstention | any invalid row; only rows the features use | only the last 21 rows |
 | A7 | "New actionable alert" | every flagged event; once per episode | once per episode |
 | A8 | "Accessible DVC storage" | cloud bucket; committed directory remote | committed directory remote (spec allows a packaged cache) |
-| A9 | Template says "add drift configuration" but forbids runtime override | env settings; code constants | frozen constants in code; env only for connection and polling |
+| A9 | Template says "add drift configuration" but forbids runtime override | env settings; code constants | drift settings documented in .env.example and adjustable offline; replay ignores overrides and uses the frozen values; quality gate is constants |
 | A10 | `make train` inside deployment | host tooling; container | container (`docker compose exec`) |
 | A11 | Replay evidence location vs repository evidence/ | same; separate | runtime volume for logs, exported copies committed |
 | A12 | `.gitignore` commit already precedes the plan | rewrite; keep | keep; it is not implementation and history is not rewritten |
@@ -145,3 +145,4 @@ One time-boxed attempt (20 minutes) in S5, development rows only: no-drift contr
 |---|---|---|
 | 2026-12-05 | initial version | Phases 1 to 3 |
 | 2026-12-05T05:54:28Z | approved; sections S1-S8 and deadline; drift targets; answers to questions | user response |
+| 2026-12-05T05:57:34Z | review fixes: drift settings configurable offline, DRIFT_UNSAFE rule, invalid-row handling, holdout order, gate overlap wording | S1 review |
