@@ -1,0 +1,27 @@
+# Decisions: risks and debugging
+
+IDs match the decision log in README.md, which holds alternatives and reasons.
+
+| ID | Risk | Mitigation or open item |
+|---|---|---|
+| D001 | Instructor may have intended another preparation | filtering disclosed; raw file untouched; extraction script to be added in chunk 1 |
+| D002 | Replay data may use a different basis | scale-free features; flag a large jump where snapshot and history join |
+| D003 | Features carry almost no signal | report it; do not add features by searching the holdout |
+| D004 | No demonstrated skill; selection among 8 configurations is itself optimistic | holdout reported once, whatever it shows |
+| D005 | One stock, one regime, about 500 scored days | intervals reported with point estimates |
+| D006 | Control alarm rate 22.8% per 40 events; volume x2 detected 35%; first-half thresholds give 6.85 episodes per 252 | one bounded improvement in chunk 6, then freeze; final thresholds and rationale recorded here |
+| D007 | 60 labels cannot resolve small Brier differences; incumbent may have seen the window | baseline condition; overlap flagged in the record |
+| D008 | Predicting through a real regime change | probabilities stay near the base rate under strong regularisation |
+| D009 | Policy is rule based | every choice traced with its inputs |
+| D010 | Committed DVC remote grows the repository; Slack and GHCR access unverified | data is about 55 KB; verify both early |
+
+Unvalidated thresholds (+0.005, 10 standard deviations, 20-session cooldown, 312-label minimum) are proposals until their checks run.
+
+## Debugging log
+
+| Time (UTC) | Problem | Action | Result |
+|---|---|---|---|
+| 2026-12-05 | git on the Windows side refused the WSL share (dubious ownership) | ran git inside WSL; no global git config change | works |
+| 2026-12-05 | first inspection run failed: Git Bash rewrote the /mnt/c path | set MSYS_NO_PATHCONV=1 | ran |
+| 2026-12-05 | that variable then broke copying to the UNC project path (read-only file system error) | unset it for the copy | copied |
+| 2026-12-05 | exploration printed NumPy 1.x/2.x import errors from system dist-packages pulled in by pandas optional imports | results still produced; not investigated further | project must use an isolated environment with pinned versions |

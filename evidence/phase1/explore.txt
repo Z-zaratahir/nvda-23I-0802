@@ -1,0 +1,137 @@
+Installed 10 packages in 261ms
+
+A module that was compiled using NumPy 1.x cannot be run in
+NumPy 2.5.5 as it may crash. To support both 1.x and 2.x
+versions of NumPy, modules must be compiled with NumPy 2.0.
+Some module may need to rebuild instead e.g. with 'pybind11>=2.12'.
+
+If you are a user of the module, the easiest solution will be to
+downgrade to 'numpy<2' or try to upgrade the affected module.
+We expect that some modules will need time to support NumPy 2.
+
+Traceback (most recent call last):  File "/mnt/c/Users/ZARATA~1/AppData/Local/Temp/claude/s/536193605625/scratchpad/explore.py", line 2, in <module>
+    import sys, numpy as np, pandas as pd
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/__init__.py", line 46, in <module>
+    from pandas.core.api import (
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/core/api.py", line 27, in <module>
+    from pandas.core.arrays import Categorical
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/core/arrays/__init__.py", line 1, in <module>
+    from pandas.core.arrays.arrow import ArrowExtensionArray
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/core/arrays/arrow/__init__.py", line 5, in <module>
+    from pandas.core.arrays.arrow.array import ArrowExtensionArray
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/core/arrays/arrow/array.py", line 83, in <module>
+    from pandas.core import (
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/core/arraylike.py", line 25, in <module>
+    from pandas.core.ops.common import unpack_zerodim_and_defer
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/core/ops/__init__.py", line 9, in <module>
+    from pandas.core.ops.array_ops import (
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/core/ops/array_ops.py", line 55, in <module>
+    from pandas.core.computation import expressions
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/core/computation/expressions.py", line 22, in <module>
+    from pandas.core.computation.check import (
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/core/computation/check.py", line 16, in <module>
+    ne = import_optional_dependency("numexpr", errors="warn")
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/compat/_optional.py", line 158, in import_optional_dependency
+    module = importlib.import_module(name)
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+  File "/usr/lib/python3/dist-packages/numexpr/__init__.py", line 24, in <module>
+    from numexpr.interpreter import MAX_THREADS, use_vml, __BLOCK_SIZE1__
+Traceback (most recent call last):
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/numpy/core/_multiarray_umath.py", line 46, in __getattr__
+    raise ImportError(msg)
+ImportError: 
+A module that was compiled using NumPy 1.x cannot be run in
+NumPy 2.5.5 as it may crash. To support both 1.x and 2.x
+versions of NumPy, modules must be compiled with NumPy 2.0.
+Some module may need to rebuild instead e.g. with 'pybind11>=2.12'.
+
+If you are a user of the module, the easiest solution will be to
+downgrade to 'numpy<2' or try to upgrade the affected module.
+We expect that some modules will need time to support NumPy 2.
+
+
+
+A module that was compiled using NumPy 1.x cannot be run in
+NumPy 2.5.5 as it may crash. To support both 1.x and 2.x
+versions of NumPy, modules must be compiled with NumPy 2.0.
+Some module may need to rebuild instead e.g. with 'pybind11>=2.12'.
+
+If you are a user of the module, the easiest solution will be to
+downgrade to 'numpy<2' or try to upgrade the affected module.
+We expect that some modules will need time to support NumPy 2.
+
+Traceback (most recent call last):  File "/mnt/c/Users/ZARATA~1/AppData/Local/Temp/claude/s/536193605625/scratchpad/explore.py", line 2, in <module>
+    import sys, numpy as np, pandas as pd
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/__init__.py", line 46, in <module>
+    from pandas.core.api import (
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/core/api.py", line 27, in <module>
+    from pandas.core.arrays import Categorical
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/core/arrays/__init__.py", line 1, in <module>
+    from pandas.core.arrays.arrow import ArrowExtensionArray
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/core/arrays/arrow/__init__.py", line 5, in <module>
+    from pandas.core.arrays.arrow.array import ArrowExtensionArray
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/core/arrays/arrow/array.py", line 97, in <module>
+    from pandas.core.arrays.masked import BaseMaskedArray
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/core/arrays/masked.py", line 63, in <module>
+    from pandas.core import (
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/core/nanops.py", line 58, in <module>
+    bn = import_optional_dependency("bottleneck", errors="warn")
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/pandas/compat/_optional.py", line 158, in import_optional_dependency
+    module = importlib.import_module(name)
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+  File "/usr/lib/python3/dist-packages/bottleneck/__init__.py", line 7, in <module>
+    from .move import (move_argmax, move_argmin, move_max, move_mean, move_median,
+Traceback (most recent call last):
+  File "/home/zaramode/.cache/uv/archive-v0/zFcG113upS9a7qwi/lib/python3.12/site-packages/numpy/core/_multiarray_umath.py", line 46, in __getattr__
+    raise ImportError(msg)
+ImportError: 
+A module that was compiled using NumPy 1.x cannot be run in
+NumPy 2.5.5 as it may crash. To support both 1.x and 2.x
+versions of NumPy, modules must be compiled with NumPy 2.0.
+Some module may need to rebuild instead e.g. with 'pybind11>=2.12'.
+
+If you are a user of the module, the easiest solution will be to
+downgrade to 'numpy<2' or try to upgrade the affected module.
+We expect that some modules will need time to support NumPy 2.
+
+
+dev rows 1007 2013-02-08 2017-02-07 | held out from 2017-02-08
+--- walk-forward, refit every 21 sessions
+logreg_C0.01_exp       n=506 brier=0.24927 base=0.25015 skill=+0.0035 acc=0.538 bal=0.506 beat_folds=3/5 diffCI=[-0.00552,+0.00701]
+logreg_C0.01_500       n=506 brier=0.24874 base=0.25015 skill=+0.0056 acc=0.528 bal=0.491 beat_folds=3/5 diffCI=[-0.00489,+0.00766]
+logreg_C1_exp          n=506 brier=0.25345 base=0.25015 skill=-0.0132 acc=0.516 bal=0.493 beat_folds=1/5 diffCI=[-0.01196,+0.00520]
+logreg_C1_500          n=506 brier=0.25465 base=0.25015 skill=-0.0180 acc=0.488 bal=0.462 beat_folds=1/5 diffCI=[-0.01378,+0.00472]
+rf_d3_exp              n=506 brier=0.25175 base=0.25015 skill=-0.0064 acc=0.504 bal=0.475 beat_folds=2/5 diffCI=[-0.00899,+0.00564]
+rf_d3_500              n=506 brier=0.25262 base=0.25015 skill=-0.0099 acc=0.500 bal=0.475 beat_folds=2/5 diffCI=[-0.01009,+0.00560]
+hgb_exp                n=506 brier=0.25327 base=0.25015 skill=-0.0125 acc=0.478 bal=0.456 beat_folds=2/5 diffCI=[-0.01188,+0.00489]
+hgb_500                n=506 brier=0.25732 base=0.25015 skill=-0.0287 acc=0.492 bal=0.469 beat_folds=1/5 diffCI=[-0.01644,+0.00192]
+const_expanding_rate   n=506 brier=0.24790 base=0.25015 skill=+0.0090 acc=0.561 bal=0.500 beat_folds=3/5 diffCI=[-0.00271,+0.00734]
+--- W=10 calibrate q99 on first half {'vol_logratio': np.float64(1.099), 'mean_z': np.float64(3.017), 'volume_shift': np.float64(2.149)} q99 all dev [1.341 3.601 2.997]
+  real history half1_q99: daily flag rate=0.088 episodes/252=2.03
+  real history alldev_q99: daily flag rate=0.026 episodes/252=0.68
+  synthetic control         alarm_within_40=0.168 median_delay=15.0
+  synthetic vol_x2          alarm_within_40=0.400 median_delay=18.0
+  synthetic mean_minus1pct  alarm_within_40=0.300 median_delay=18.0
+  synthetic volume_x2       alarm_within_40=0.345 median_delay=16.5
+--- W=20 calibrate q99 on first half {'vol_logratio': np.float64(0.57), 'mean_z': np.float64(2.168), 'volume_shift': np.float64(1.232)} q99 all dev [1.057 2.445 2.654]
+  real history half1_q99: daily flag rate=0.299 episodes/252=6.85
+  real history alldev_q99: daily flag rate=0.029 episodes/252=1.03
+  synthetic control         alarm_within_40=0.228 median_delay=15.0
+  synthetic vol_x2          alarm_within_40=0.618 median_delay=18.0
+  synthetic mean_minus1pct  alarm_within_40=0.787 median_delay=18.0
+  synthetic volume_x2       alarm_within_40=0.352 median_delay=18.0
+--- W=40 calibrate q99 on first half {'vol_logratio': np.float64(0.433), 'mean_z': np.float64(1.672), 'volume_shift': np.float64(0.955)} q99 all dev [0.821 2.443 2.064]
+  real history half1_q99: daily flag rate=0.427 episodes/252=7.74
+  real history alldev_q99: daily flag rate=0.027 episodes/252=0.70
+  synthetic control         alarm_within_40=0.195 median_delay=12.5
+  synthetic vol_x2          alarm_within_40=0.505 median_delay=18.0
+  synthetic mean_minus1pct  alarm_within_40=0.823 median_delay=25.0
+  synthetic volume_x2       alarm_within_40=0.390 median_delay=27.0
+perf n=20 z>2.0: real-history flag rate=0.064 iid-control=0.041 synthetic(up .55->.30) power=0.611
+perf n=20 z>2.5: real-history flag rate=0.014 iid-control=0.010 synthetic(up .55->.30) power=0.423
+perf n=40 z>2.0: real-history flag rate=0.109 iid-control=0.035 synthetic(up .55->.30) power=0.880
+perf n=40 z>2.5: real-history flag rate=0.011 iid-control=0.015 synthetic(up .55->.30) power=0.803
+perf n=60 z>2.0: real-history flag rate=0.121 iid-control=0.048 synthetic(up .55->.30) power=0.982
+perf n=60 z>2.5: real-history flag rate=0.043 iid-control=0.016 synthetic(up .55->.30) power=0.934

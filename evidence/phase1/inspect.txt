@@ -1,0 +1,22 @@
+raw sha256 6aea253cd19de60b568143991aaf1fa482456565c389205658d236e595e716cf
+nvda sha256 7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48
+eol raw CRLF 0 nvda CRLF 0 trailing newline True bom False
+extract lines equal True n 1259
+b'\n' byte equal True
+b'\r\n' byte equal False
+range 2013-02-08 2018-02-07 cols ['date', 'open', 'high', 'low', 'close', 'volume']
+sorted unique True weekend 0
+bad ohlc []
+bad volume 0 zero 0 nonfinite 0
+gaps days Counter({1: 986, 3: 227, 4: 34, 2: 11})
+per year Counter({2014: 252, 2015: 252, 2016: 252, 2017: 251, 2013: 226, 2018: 26})
+market dates (any ticker) missing for NVDA []
+largest moves [('2016-11-11', 0.298, 67.77, 87.97, 0.173), ('2017-05-10', 0.178, 102.94, 121.29, 0.11), ('2016-05-13', 0.152, 35.57, 40.98, 0.102), ('2015-11-06', 0.139, 27.71, 31.55, 0.099), ('2015-08-07', 0.124, 20.45, 22.98, 0.098), ('2017-02-23', -0.093, 110.76, 100.49, -0.047), ('2014-08-08', 0.088, 17.46, 19.0, 0.044), ('2016-02-18', 0.086, 27.66, 30.04, 0.082)]
+close min max 12.126 246.85 ties 12 up frac 0.5405405405405406
+2013 n 225 up 0.507 vol_ann 0.211 medvolume 7407635.0
+2014 n 252 up 0.508 vol_ann 0.253 medvolume 6405005.0
+2015 n 252 up 0.536 vol_ann 0.344 medvolume 7076296.0
+2016 n 252 up 0.587 vol_ann 0.469 medvolume 9049073.0
+2017 n 251 up 0.55 vol_ann 0.403 medvolume 14415958.0
+2018 n 26 up 0.654 vol_ann 0.447 medvolume 14270844.0
+acf ret [-0.037, 0.007, 0.052, 0.025, -0.019] acf |ret| [0.121, 0.065, 0.077, 0.051, 0.027]
