@@ -111,7 +111,7 @@ class Registry:
         self.load(target)
         try:
             self._mark(current["version"], status="rolled_back", rollback_reason=reason)
-        except (OSError, ValueError):
+        except (OSError, ValueError, TypeError):
             pass  # the damaged version cannot be annotated; the pointer must still move
         _write_json(self._pointer, {"version": target, "previous": None, "since": _now()})
         return target

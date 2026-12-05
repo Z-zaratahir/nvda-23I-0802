@@ -74,10 +74,12 @@ def two_promoted(registry, bars):
             for _ in range(2)]
 
 
-@pytest.mark.parametrize("damage", ["manifest", "folder"])
+@pytest.mark.parametrize("damage", ["manifest", "folder", "not_an_object"])
 def test_fallback_when_serving_manifest_or_folder_is_lost(registry, bars, damage):
     first, second = two_promoted(registry, bars)
-    if damage == "manifest":
+    if damage == "not_an_object":
+        (registry.root / second / "manifest.json").write_text("[]")
+    elif damage == "manifest":
         (registry.root / second / "manifest.json").write_text("{broken")
     else:
         shutil.rmtree(registry.root / second)
