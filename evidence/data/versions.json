@@ -1,0 +1,7 @@
+{
+  "path": "data/nvda.csv",
+  "versions": [
+    {"tag": "data-v1", "commit": "52294ba", "rows": 1007, "last_date": "2017-02-07", "sha256": "4f32dd795f7c8461dcae31b92011f9fd0009e8954c9dba4c927345a803221f11", "dvc_md5": "41d3fbba2def36ad6d636518432a9d82"},
+    {"tag": "data-v2", "commit": "c362a53", "rows": 1259, "last_date": "2018-02-07", "sha256": "7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48", "dvc_md5": "42b763422347afac23e5491c4f9b03a7"}
+  ]
+}

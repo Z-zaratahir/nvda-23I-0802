@@ -1,0 +1,6 @@
+GET /health
+{"status":"ok","roll_no":""} 200
+GET /ready
+{"ready":false,"model_version":null} 503
+image data: 7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48  /data/nvda.csv
+files in /app: requirements.txt src 

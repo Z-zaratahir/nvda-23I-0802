@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# shared by the hooks: fail closed if the scanner is missing
+set -euo pipefail
+PATH="$HOME/.local/bin:$PATH"
+command -v gitleaks >/dev/null || { echo "gitleaks not found; refusing to continue" >&2; exit 1; }
+forbidden='(^|/)\.env(\..+)?$|(^|/)all_stocks|\.pem$|\.key$|^docs/task/'
