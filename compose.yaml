@@ -11,6 +11,8 @@ services:
         required: false
     volumes:
       - models:/models
+      - state:/state
+      - evidence:/evidence
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
@@ -30,3 +32,5 @@ services:
 
 volumes:
   models:
+  state:
+  evidence:

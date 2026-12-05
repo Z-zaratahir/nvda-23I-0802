@@ -37,4 +37,5 @@ def train_candidate(registry: Registry, bars: list[dict], context: dict, *,
         run_id = None
     registry.annotate(version, mlflow_run_id=run_id)
     return {"outcome": outcome, "model_version": version, "previous_version": previous,
+            "previous_sha256": incumbent_manifest and incumbent_manifest["model_sha256"],
             "model_sha256": manifest["model_sha256"], "mlflow_run_id": run_id, "gate": record}

@@ -1,0 +1,22 @@
+REHEARSAL against the local mock; synthetic bars; fake credentials
+GET /agent/status: {"roll_no":"23I-0802","last_event_id":"evt-0008","state":"FINISHED","last_action":"FETCH","model_version":"nvda-v1","drift_detected":false,"last_receipt_id":"df5b1fa13732fac994daef81b3437908"}
+GET /prediction/latest: {"schema_version":"1.0","roll_no":"23I-0802","session_id":"mock-01","event_id":"evt-0008","symbol":"NVDA","as_of":"2018-02-19","target_date":"2018-02-20","status":"PREDICTED","direction":"UP","probability_up":0.6021375346866772,"model_version":"nvda-v1","model_sha256":"9dfe3d7b05ecc04c3f4dbfb79e53aa8d60107e667f674548544c9aabf6fe345a","trained_through":"2017-11-09","data_sha256":"fd2ea7de5c77a6e4c00fc9956afb33d532f2e748765e64104bfaa501d6f7f2a9","drift_detected":false,"reason_code":"OK"}
+nvda_predictions_total{status="PREDICTED"} 8.0
+nvda_predictions_total{status="ABSTAINED"} 0.0
+nvda_data_validation_failures_total 0.0
+nvda_drift_detected 0.0
+nvda_model_retrains_total{outcome="promoted"} 0.0
+nvda_model_retrains_total{outcome="rejected"} 0.0
+nvda_model_retrains_total{outcome="failed"} 0.0
+nvda_prediction_latency_seconds_count 8.0
+nvda_prediction_latency_seconds_sum 2.346973000001526
+nvda_submission_failures_total 0.0
+nvda_model_ready 1.0
+nvda_model_info{version="nvda-v1"} 1.0
+nvda_matured_predictions 8.0
+nvda_matured_brier 0.23612167903358441
+nvda_matured_baseline_brier 0.24149305555555556
+--- restart
+GET /agent/status: {"roll_no":"23I-0802","last_event_id":"evt-0008","state":"FINISHED","last_action":"FETCH","model_version":"nvda-v1","drift_detected":false,"last_receipt_id":"df5b1fa13732fac994daef81b3437908"}
+prediction attempts after restart: 8
+errors in app log: 0
