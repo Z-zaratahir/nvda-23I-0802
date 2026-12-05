@@ -1,7 +1,7 @@
 # nvda-23I-0802
 
 Daily next-session direction estimate for NVDA (roll number 23I-0802). Research simulation, not investment advice.
-Built so far: data ingestion, validation, DVC versions, and a service skeleton (liveness and readiness only). Training, prediction, replay and monitoring are not built yet.
+Built so far: data pipeline and DVC versions, model training and evaluation, MLflow lineage, gated promotion with rollback, and liveness/readiness endpoints. Prediction, replay, drift response and monitoring are not built yet.
 
 See [PLAN.md](PLAN.md), [DECISIONS.md](DECISIONS.md) and [docs/traceability.md](docs/traceability.md).
 
@@ -15,6 +15,24 @@ curl http://127.0.0.1:8000/health
 make test                       # tests inside the test image
 ```
 Copy `.env.example` to `.env` to set the roll number. Data versions: tags `data-v1`, `data-v2` with `dvc pull` (see evidence/data/versions.json).
+
+## Train, architecture, rollback
+```
+make train                                   # train, gate, promote or reject inside the deployment
+python -m nvda.evaluation development out.json   # walk-forward (host, PYTHONPATH=src)
+```
+- `src/nvda`: `data` (validation, hashing), `features`, `model`, `gate`, `registry`, `lifecycle`, `tracking`, `api`.
+- A candidate trains on rows before the newest 60 matured labels, is judged on those, and is promoted by an atomic pointer swap or rejected. A damaged serving file falls back to the previous version.
+- Manual rollback: `docker compose exec app python -c "from nvda.api import registry; print(registry().rollback('reason'))"`
+- Models and MLflow data live on the `models` volume.
+
+## Results
+| Evaluation | n | Brier | Baseline | Skill | Accuracy | Balanced accuracy |
+|---|---:|---:|---:|---:|---:|---:|
+| development walk-forward | 506 | 0.24874 | 0.25015 | +0.006 | 0.528 | 0.491 |
+| holdout, scored once | 251 | 0.24655 | 0.25129 | +0.019 | 0.542 | 0.482 |
+
+Neither difference is statistically distinguishable from zero. Balanced accuracy below 0.5 means the direction call has no demonstrated skill.
 
 ## Decision log
 Timestamp is when the entry was recorded. Commit is filled once the entry is committed.
@@ -47,6 +65,10 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | D024 | 2026-12-05T06:33:33Z | accepted | dataset baked into the image by a build stage that runs dvc pull; images install with uv; DVC left out of the test image | mount a host file needing dvc pull first; commit the CSV to git; pip | a fresh clone boots with compose alone; pip build exceeded 10 minutes and was stopped | evidence/data/compose_smoke.txt | a076942 |
 | D025 | 2026-12-05T06:33:33Z | accepted (user) | deadline 14:29 Asia/Karachi; order: S2, model and gate, API and agent, drift, ops and publish, Slack, final check; no post-submission deployment; no Kubernetes | keep 13:59 and the S-order targets | user instruction | user message | b009e0b |
 | D026 | 2026-12-05T06:33:56Z | proposed (user request) | reframing step: after repeated rejection, rollback or sustained underperformance, try predeclared alternative framings under the same gate | retrain the same way only; invent features at run time; relax the gate | user asked for a reframing mechanism; run-time invention would break the freeze | docs/drift_response.md, not yet tested | b009e0b |
+| D027 | 2026-12-05T06:57:39Z | accepted | recipe frozen at 634c480 and holdout scored once: logistic C=0.01, trailing 500; replaces proposed D003-D005 | other families and windows tried in exploration | best fitted configuration on development rows | evidence/evaluation/holdout.json: Brier 0.24655 vs 0.25129, skill +0.019, CI includes 0 | 634c480 |
+| D028 | 2026-12-05T06:57:39Z | accepted | mlflow-skinny with SQLite backend and file artifacts on the model volume; file registry with atomic pointer serves the model | MLflow server now; MLflow model registry | smaller image; serving does not depend on a tracking server | evidence/mlflow/runs.json | see git log |
+| D029 | 2026-12-05T06:57:39Z | accepted | first start trains on the offline dataset and applies the gate; later starts reuse the stored model | bake a model into the image; require make train before ready | boots from a fresh clone and persists | evidence/lifecycle/container_checks.txt | see git log |
+| D030 | 2026-12-05T06:57:39Z | accepted | gate implemented as proposed in D007: last 60 matured labels, Brier <= incumbent and <= baseline+0.005, probabilities in [0.05,0.95], identical reload; evaluated artifact is promoted | require strict improvement; refit after the gate | serve exactly what was tested | tests/test_promotion.py; promoted v1 and v2; synthetic-fault v3 rejected | see git log |
 
 ## Limitations (so far)
 - The price and volume adjustment basis of the supplied data is unknown.
@@ -65,3 +87,8 @@ Timestamp is when the entry was recorded. Commit is filled once the entry is com
 | S2 data and tests | ingestion and validation | `bash scripts/checks.sh <raw>` | extraction byte-identical; 1259 valid rows; 23 tests pass. That commit still had one lint error, fixed in a076942 | evidence/data/checks.txt | 3955b2f |
 | S2 DVC | versioned snapshots | `dvc add`, `dvc push`, fresh clone `dvc pull` | both versions retrieved with matching hashes | evidence/data/versions.json, fresh_clone_pull.txt | 52294ba, c362a53 |
 | S2 compose and CI | thin skeleton early | `docker compose up --build -d`, `make test` | health 200, ready 503, tests pass in image; CI run 47489726382 passed on b009e0b | evidence/data/compose_smoke.txt | a076942 |
+| S2 review and merge | merge conditions | review, re-review, CI | two crashes fixed; CI passed; merged | tests/test_validation.py | b50b48f, 386dc0f |
+| S3 model and evaluation | leakage-safe training and gate | `pytest`, `nvda.evaluation` | development result reproduces exploration; holdout scored once | evidence/evaluation/ | 634c480 |
+| S3 lifecycle | promote and reject on real runs | `nvda.train`, `scripts/demo_rejection.py` | v1, v2 promoted; synthetic-fault v3 rejected, v2 kept serving | evidence/lifecycle/, evidence/mlflow/ | see git log |
+| S3 container | persistence and make train | `docker compose up`, `make train` | ready, same model after restart, make train promoted; an earlier build lacked src/ and crashed, fixed before commit | evidence/lifecycle/container_checks.txt | see git log |
+| S3 review fixes | recovery from damaged registry files | `pytest` | damaged manifest, folder and pointer recover. Note: container_checks.txt comes from the container registry, so its version numbers and MLflow run id differ from the host exports in evidence/mlflow/ | tests/test_promotion.py | see git log |

@@ -1,0 +1,18 @@
+{
+  "model_version": "nvda-v2",
+  "model_path": "nvda-v2/model.joblib (under MODEL_DIR)",
+  "model_sha256": "9dfe3d7b05ecc04c3f4dbfb79e53aa8d60107e667f674548544c9aabf6fe345a",
+  "trained_through": "2017-11-09",
+  "data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8",
+  "dvc_revision": "data-v2",
+  "mlflow_run_id": "1c2ba4b3e54f4249a1944dcad43fee8c",
+  "validation_metrics": {
+    "n": 60,
+    "brier": 0.24088029849221307,
+    "baseline_brier": 0.2497546296296297,
+    "skill": 0.03553219874473079,
+    "accuracy": 0.5666666666666667,
+    "balanced_accuracy": 0.5
+  },
+  "status": "promoted"
+}
